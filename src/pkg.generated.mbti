@@ -1,0 +1,50 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonrl"
+
+import {
+  "moonbitstack/moondl/nn",
+  "moonbitstack/moonjax/spec",
+  "moonbitstack/moonrl/algo",
+  "moonbitstack/moonrl/buffer",
+  "moonbitstack/moonrl/env",
+}
+
+// Values
+pub fn compute_gae(Array[Double], Array[Double], Array[Bool], next_value? : Double, gamma? : Double, lam? : Double) -> (Array[Double], Array[Double])
+
+pub fn cql_penalty(@spec.Tensor, @spec.Tensor, alpha? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn default_linear_policy(Int32, Int32) -> @nn.Linear raise @spec.Refused
+
+pub fn iql_expectile_loss(@spec.Tensor, tau? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn policy_grad_step(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn ppo_clipped_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, clip_eps? : Double) -> @spec.Tensor raise @spec.Refused
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @env {type CartPoleEnv}
+
+pub using @algo {type DqnAgent}
+
+pub using @algo {type PpoAgent}
+
+pub using @buffer {type PrioritizedReplayBuffer}
+
+pub using @buffer {type ReplayBuffer}
+
+pub using @env {type Space}
+
+pub using @env {type StepResult}
+
+pub using @buffer {type Transition}
+
+pub using @env {type VecEnv}
+
+pub using @env {trait Env}
+
+// Traits

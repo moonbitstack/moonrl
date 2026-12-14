@@ -1,0 +1,50 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonrl/env"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct CartPoleEnv {
+  mut state : Array[Double]
+  mut steps : Int32
+  max_steps : Int32
+}
+pub fn CartPoleEnv::new(max_steps? : Int32) -> Self
+pub impl Env for CartPoleEnv
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Space {
+  Discrete(Int32)
+  Box(low~ : Array[Double], high~ : Array[Double])
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StepResult {
+  obs : Array[Double]
+  reward : Double
+  terminated : Bool
+  truncated : Bool
+}
+
+pub struct VecEnv[E] {
+  envs : Array[E]
+}
+pub fn[E] VecEnv::new(Array[E]) -> Self[E]
+pub fn[E : Env] VecEnv::reset_all(Self[E]) -> Array[Array[Double]]
+pub fn[E : Env] VecEnv::step_all(Self[E], Array[Int32]) -> Array[StepResult]
+
+// Type aliases
+
+// Traits
+pub(open) trait Env {
+  fn obs_space(Self) -> Space
+  fn act_space(Self) -> Space
+  fn reset(Self) -> Array[Double]
+  fn step(Self, Int32) -> StepResult
+}

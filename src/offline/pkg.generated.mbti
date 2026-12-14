@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonrl/offline"
+
+import {
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn cql_penalty(@spec.Tensor, @spec.Tensor, alpha? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn iql_expectile_loss(@spec.Tensor, tau? : Double) -> @spec.Tensor raise @spec.Refused
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

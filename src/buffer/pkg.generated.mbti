@@ -1,0 +1,40 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonrl/buffer"
+
+// Values
+pub fn compute_gae(Array[Double], Array[Double], Array[Bool], next_value? : Double, gamma? : Double, lam? : Double) -> (Array[Double], Array[Double])
+
+// Errors
+
+// Types and methods
+pub struct PrioritizedReplayBuffer {
+  capacity : Int32
+  tree : Array[Double]
+  items : Array[Transition?]
+  mut pos : Int32
+  mut count : Int32
+}
+pub fn PrioritizedReplayBuffer::new(capacity? : Int32) -> Self
+pub fn PrioritizedReplayBuffer::push(Self, Transition, Double) -> Unit
+pub fn PrioritizedReplayBuffer::total_priority(Self) -> Double
+
+pub struct ReplayBuffer {
+  capacity : Int32
+  items : Array[Transition]
+  mut pos : Int32
+}
+pub fn ReplayBuffer::new(capacity? : Int32) -> Self
+pub fn ReplayBuffer::push(Self, Transition) -> Unit
+pub fn ReplayBuffer::sample(Self, Int32, seed? : UInt64) -> Array[Transition]
+
+pub(all) struct Transition {
+  obs : Array[Double]
+  action : Int32
+  reward : Double
+  next_obs : Array[Double]
+  done : Bool
+}
+
+// Type aliases
+
+// Traits

@@ -1,0 +1,32 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonrl/algo"
+
+import {
+  "moonbitstack/moondl/nn",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn policy_grad_step(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn ppo_clipped_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, clip_eps? : Double) -> @spec.Tensor raise @spec.Refused
+
+// Errors
+
+// Types and methods
+pub struct DqnAgent {
+  q_net : @nn.Linear
+}
+pub fn DqnAgent::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn DqnAgent::td_loss(Self, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub struct PpoAgent {
+  actor : @nn.Linear
+  critic : @nn.Linear
+}
+pub fn PpoAgent::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn PpoAgent::select_action(Self, Array[Double]) -> (Int32, Double) raise @spec.Refused
+
+// Type aliases
+
+// Traits
