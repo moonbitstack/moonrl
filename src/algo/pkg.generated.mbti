@@ -11,9 +11,17 @@ pub fn policy_grad_step(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tenso
 
 pub fn ppo_clipped_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, clip_eps? : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn tune_ppo_hparams_pso((Double, Double) -> Double, clip_min? : Double, clip_max? : Double, gamma_min? : Double, gamma_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> AutoRlResult raise @spec.Refused
+
 // Errors
 
 // Types and methods
+pub(all) struct AutoRlResult {
+  best_clip_eps : Double
+  best_gamma : Double
+  best_score : Double
+}
+
 pub struct DqnAgent {
   q_net : @nn.Linear
 }

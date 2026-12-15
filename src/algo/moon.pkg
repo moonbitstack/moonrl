@@ -3,4 +3,5 @@ import {
   "moonbitstack/moondl/nn" @dl_nn,
   "moonbitstack/moonjax",
   "moonbitstack/moonjax/spec" @jax_spec,
+  "moonbitstack/moonopt/bo",
 }
