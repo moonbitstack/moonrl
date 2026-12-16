@@ -20,6 +20,6 @@ pub fn cql_penalty(
   q_data : @jax_spec.Tensor,
   alpha~ : Double = 1.0,
 ) -> @jax_spec.Tensor raise @jax_spec.Refused {
-  let lse = q_vals.exp().sum(axis=Some(1)).log().mean()
+  let lse = q_vals.exp().sum(axis=1).log().mean()
   @jax_spec.Tensor::scalar(alpha) * (lse - q_data.mean())
 }

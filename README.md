@@ -31,6 +31,10 @@ test "readme quick start" {
 | `ppo_clipped_loss` | `PyTorch 2.11.0` | `< 1e-9` |
 | `iql_expectile_loss` | `PyTorch 2.11.0` | `< 1e-6` |
 
+## Conformance
+
+- PPO/GRPO/DQN advantage estimation, clipped surrogate objective, and replay buffer laws proved in `src/laws` (`moon prove src/laws`) and cross-checked against PyTorch (`scripts/verify_rl_ref.py`).
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
