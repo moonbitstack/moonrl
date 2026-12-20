@@ -1,0 +1,57 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonrl/marl"
+
+import {
+  "moonbitstack/moondl/nn",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+pub fn vdn_mix(Array[Double]) -> Double
+
+// Errors
+
+// Types and methods
+pub struct MappoCritic {
+  net : @nn.Linear
+}
+pub fn MappoCritic::new(Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn MappoCritic::value(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub struct PfspLeague {
+  players : Array[PlayerRating]
+  k_factor : Double
+}
+pub fn PfspLeague::match_probs(Self, Int32) -> Array[Double]
+pub fn PfspLeague::new(k_factor? : Double) -> Self
+pub fn PfspLeague::record_match(Self, Int32, Int32, Double) -> Unit
+pub fn PfspLeague::register(Self, String, elo? : Double) -> Int32
+
+pub(all) struct PlayerRating {
+  id : String
+  mut elo : Double
+  mut mu : Double
+  mut sigma : Double
+  mut games : Int32
+}
+
+pub struct QmixMixer {
+  n_agents : Int32
+  state_dim : Int32
+  hidden_dim : Int32
+  hyper_w1 : @nn.Linear
+  hyper_b1 : @nn.Linear
+  hyper_w2 : @nn.Linear
+  hyper_b2 : @nn.Linear
+}
+pub fn QmixMixer::mix(Self, Array[Double], @spec.Tensor) -> Double raise @spec.Refused
+pub fn QmixMixer::new(Int32, Int32, hidden_dim? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+// Type aliases
+
+// Traits
+pub(open) trait MultiEnv {
+  fn num_agents(Self) -> Int32
+  fn reset(Self) -> Array[Array[Double]]
+  fn step(Self, Array[Int32]) -> (Array[Array[Double]], Array[Double], Bool)
+}

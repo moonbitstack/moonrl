@@ -1,0 +1,49 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonrl/auto"
+
+import {
+  "moonbitstack/moondl/module",
+  "moonbitstack/moondl/nn",
+  "moonbitstack/moonjax/spec",
+  "moonbitstack/moonrand/chacha",
+}
+
+// Values
+pub fn maml_rl_adapt((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, inner_lr? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
+
+pub fn tune_ppo_hparams_pso((Double, Double) -> Double, clip_min? : Double, clip_max? : Double, gamma_min? : Double, gamma_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> AutoRlResult raise @spec.Refused
+
+pub fn tune_rl_iqm_tpe_asha((Double, Double) -> Array[Double], n_trials? : Int32, seed? : UInt64) -> (Double, Double, Double) raise @spec.Refused
+
+// Errors
+
+// Types and methods
+pub(all) struct AutoRlResult {
+  best_clip_eps : Double
+  best_gamma : Double
+  best_score : Double
+}
+
+pub(all) struct PbtMember {
+  mut lr : Double
+  mut score : Double
+}
+
+pub struct PbtPopulation {
+  members : Array[PbtMember]
+  rng : @chacha.ChaCha12
+}
+pub fn PbtPopulation::exploit_and_explore(Self, Array[Double]) -> Array[Double]
+pub fn PbtPopulation::new(Array[Double], seed? : UInt64) -> Self
+
+pub struct Rl2Policy {
+  seq_cell : &@module.SequenceLayer
+  act_head : @nn.Linear
+}
+pub fn Rl2Policy::init_state(Self, batch_size? : Int32) -> @spec.Tensor raise @spec.Refused
+pub fn Rl2Policy::new(&@module.SequenceLayer, Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn Rl2Policy::step(Self, @spec.Tensor, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
+
+// Type aliases
+
+// Traits

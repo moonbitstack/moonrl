@@ -2,49 +2,177 @@
 package "moonbitstack/moonrl"
 
 import {
+  "moonbitstack/moondata/col",
+  "moonbitstack/moondata/dataset",
   "moonbitstack/moondl/nn",
   "moonbitstack/moonjax/spec",
   "moonbitstack/moonrl/algo",
+  "moonbitstack/moonrl/auto",
   "moonbitstack/moonrl/buffer",
   "moonbitstack/moonrl/env",
+  "moonbitstack/moonrl/marl",
+  "moonbitstack/moonrl/mb",
+  "moonbitstack/moonrl/offline",
 }
 
 // Values
+pub fn clip_action(Array[Double], Array[Double], Array[Double]) -> Array[Double]
+
 pub fn compute_gae(Array[Double], Array[Double], Array[Bool], next_value? : Double, gamma? : Double, lam? : Double) -> (Array[Double], Array[Double])
+
+pub fn cpo_project_step(Array[Double], Array[Double], Double, step_size? : Double) -> Array[Double]
 
 pub fn cql_penalty(@spec.Tensor, @spec.Tensor, alpha? : Double) -> @spec.Tensor raise @spec.Refused
 
 pub fn default_linear_policy(Int32, Int32) -> @nn.Linear raise @spec.Refused
 
+pub fn eval_iqm_ci(Array[Array[Double]], level? : Double, n_boot? : Int32, seed? : UInt64) -> (Double, Double, Double)
+
+pub fn from_trajectory_dataset(@dataset.TrajectoryDataset) -> Array[Array[@buffer.Transition]] raise @col.Refused
+
+pub fn iq_learn_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, gamma? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn iql_expectile_loss(@spec.Tensor, tau? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn maml_rl_adapt((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, inner_lr? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
 
 pub fn policy_grad_step(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn ppo_clipped_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, clip_eps? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn td3_bc_policy_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, alpha? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn to_trajectory_dataset(Array[Array[@buffer.Transition]]) -> @dataset.TrajectoryDataset
+
+pub fn trajectory_windows(@dataset.TrajectoryDataset, size~ : Int32, stride? : Int32) -> Array[Array[@dataset.Transition]] raise @col.Refused
+
+pub fn tune_ppo_hparams_pso((Double, Double) -> Double, clip_min? : Double, clip_max? : Double, gamma_min? : Double, gamma_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> @auto.AutoRlResult raise @spec.Refused
+
+pub fn tune_rl_iqm_tpe_asha((Double, Double) -> Array[Double], n_trials? : Int32, seed? : UInt64) -> (Double, Double, Double) raise @spec.Refused
+
+pub fn value_iteration(Int32, Int32, (Int32, Int32) -> (Int32, Double, Bool), gamma? : Double, tol? : Double, max_iter? : Int32) -> (Array[Double], Array[Int32])
+
+pub fn vdn_mix(Array[Double]) -> Double
 
 // Errors
 
 // Types and methods
 
 // Type aliases
+pub using @algo {type A2cAgent}
+
+pub using @auto {type AutoRlResult}
+
+pub using @env {type BanditEnv}
+
+pub using @offline {type BehaviorCloning}
+
+pub using @algo {type C51CategoricalDqn}
+
 pub using @env {type CartPoleEnv}
+
+pub using @mb {type CemPlanner}
+
+pub using @offline {type CqlAgent}
+
+pub using @algo {type DdpgAgent}
+
+pub using @offline {type DecisionTransformer}
+
+pub using @algo {type DoubleDqn}
 
 pub using @algo {type DqnAgent}
 
+pub using @algo {type DuelingDqn}
+
+pub using @mb {type EnsembleWorldModel}
+
+pub using @algo {type ExpectedSarsa}
+
+pub using @env {type FrameStackEnv}
+
+pub using @buffer {type GaeRolloutBuffer}
+
+pub using @offline {type GailDiscriminator}
+
+pub using @buffer {type GoalTransition}
+
+pub using @env {type GridWorldEnv}
+
+pub using @algo {type GroupRelativePolicy}
+
+pub using @buffer {type HerBuffer}
+
+pub using @offline {type IqlAgent}
+
+pub using @algo {type LinUcb}
+
+pub using @marl {type MappoCritic}
+
+pub using @env {type MatrixGameEnv}
+
+pub using @mb {type Mcts}
+
+pub using @env {type MountainCarEnv}
+
+pub using @mb {type MppiPlanner}
+
+pub using @buffer {type NStepBuffer}
+
+pub using @env {type NormalizeObsEnv}
+
+pub using @env {type NormalizeRewardEnv}
+
+pub using @auto {type PbtMember}
+
+pub using @auto {type PbtPopulation}
+
+pub using @env {type PendulumEnv}
+
+pub using @marl {type PfspLeague}
+
+pub using @marl {type PlayerRating}
+
 pub using @algo {type PpoAgent}
+
+pub using @algo {type PpoLagrangian}
 
 pub using @buffer {type PrioritizedReplayBuffer}
 
+pub using @algo {type QLearning}
+
+pub using @marl {type QmixMixer}
+
+pub using @algo {type RainbowAgent}
+
+pub using @env {type RecordEpisodeStatsEnv}
+
 pub using @buffer {type ReplayBuffer}
+
+pub using @auto {type Rl2Policy}
+
+pub using @mb {type RssmDreamer}
+
+pub using @algo {type SacAgent}
 
 pub using @env {type Space}
 
 pub using @env {type StepResult}
 
+pub using @algo {type Td3Agent}
+
+pub using @algo {type ThompsonSampling}
+
+pub using @env {type TimeLimitEnv}
+
 pub using @buffer {type Transition}
+
+pub using @algo {type Ucb1}
 
 pub using @env {type VecEnv}
 
 pub using @env {trait Env}
+
+pub using @marl {trait MultiEnv}
 
 // Traits

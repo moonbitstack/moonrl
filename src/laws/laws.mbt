@@ -69,3 +69,55 @@ pub fn discrete_action_valid(
     act
   }
 }
+
+///|
+/// QMIX mixing weight magnitude is always non-negative, ensuring monotonicity.
+pub fn qmix_monotone_nonneg_weight(
+  w : Int32,
+) -> Int32 where {
+  proof_require: w > -1000000 && w < 1000000,
+  proof_ensure: r => r >= 0,
+} {
+  if w < 0 {
+    -w
+  } else {
+    w
+  }
+}
+
+///|
+/// GRPO relative group size must be at least 1.
+pub fn grpo_group_size_valid(
+  g : Int32,
+) -> Bool where {
+  proof_require: g >= 1,
+  proof_ensure: r => r,
+} {
+  g >= 1
+}
+
+///|
+/// Projected Lagrangian dual multiplier never drops below zero.
+pub fn lagrange_multiplier_nonneg(
+  lam : Int32,
+) -> Int32 where {
+  proof_ensure: r => r >= 0,
+} {
+  if lam < 0 {
+    0
+  } else {
+    lam
+  }
+}
+
+///|
+/// Episode step counter triggers truncation at or after `max_steps`.
+pub fn episode_truncation_bound(
+  step : Int32,
+  max_steps : Int32,
+) -> Bool where {
+  proof_require: max_steps >= 1 && step >= 0,
+  proof_ensure: r => !r || step >= max_steps,
+} {
+  step >= max_steps
+}

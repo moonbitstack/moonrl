@@ -1,0 +1,61 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonrl/mb"
+
+import {
+  "moonbitstack/moondl/module",
+  "moonbitstack/moondl/nn",
+  "moonbitstack/moonjax/spec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct CemPlanner {
+  horizon : Int32
+  n_samples : Int32
+  n_elites : Int32
+  n_iters : Int32
+  seed : UInt64
+}
+pub fn CemPlanner::new(horizon? : Int32, n_samples? : Int32, n_elites? : Int32, n_iters? : Int32, seed? : UInt64) -> Self
+pub fn CemPlanner::plan(Self, (Array[Double]) -> Double, low? : Double, high? : Double) -> Array[Double]
+
+pub struct EnsembleWorldModel {
+  models : Array[@nn.Linear]
+  obs_dim : Int32
+}
+pub fn EnsembleWorldModel::new(Int32, Int32, n_models? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn EnsembleWorldModel::predict(Self, @spec.Tensor, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor, Double) raise @spec.Refused
+
+pub struct Mcts {
+  n_actions : Int32
+  n_simulations : Int32
+  c_puct : Double
+}
+pub fn Mcts::new(Int32, n_simulations? : Int32, c_puct? : Double) -> Self
+pub fn Mcts::search(Self, (Int32) -> (Double, Array[Double])) -> Int32
+
+pub struct MppiPlanner {
+  horizon : Int32
+  n_samples : Int32
+  temperature : Double
+  seed : UInt64
+}
+pub fn MppiPlanner::new(horizon? : Int32, n_samples? : Int32, temperature? : Double, seed? : UInt64) -> Self
+pub fn MppiPlanner::plan(Self, (Array[Double]) -> Double, noise_std? : Double) -> Array[Double]
+
+pub struct RssmDreamer {
+  seq_cell : &@module.SequenceLayer
+  reward_head : @nn.Linear
+  target_reward_head : @nn.Linear
+  hidden_dim : Int32
+}
+pub fn RssmDreamer::imagine(Self, Array[@spec.Tensor], batch_size? : Int32) -> (Array[@spec.Tensor], @spec.Tensor) raise @spec.Refused
+pub fn RssmDreamer::new(&@module.SequenceLayer, Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn RssmDreamer::sync_target(Self, tau? : Double) -> Self raise @spec.Refused
+
+// Type aliases
+
+// Traits

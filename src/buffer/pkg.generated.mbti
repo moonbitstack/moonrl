@@ -1,12 +1,62 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "moonbitstack/moonrl/buffer"
 
+import {
+  "moonbitstack/moondata/col",
+  "moonbitstack/moondata/dataset",
+}
+
 // Values
 pub fn compute_gae(Array[Double], Array[Double], Array[Bool], next_value? : Double, gamma? : Double, lam? : Double) -> (Array[Double], Array[Double])
+
+pub fn eval_iqm_ci(Array[Array[Double]], level? : Double, n_boot? : Int32, seed? : UInt64) -> (Double, Double, Double)
+
+pub fn from_trajectory_dataset(@dataset.TrajectoryDataset) -> Array[Array[Transition]] raise @col.Refused
+
+pub fn to_trajectory_dataset(Array[Array[Transition]]) -> @dataset.TrajectoryDataset
+
+pub fn trajectory_windows(@dataset.TrajectoryDataset, size~ : Int32, stride? : Int32) -> Array[Array[@dataset.Transition]] raise @col.Refused
 
 // Errors
 
 // Types and methods
+pub struct GaeRolloutBuffer {
+  obs : Array[Array[Double]]
+  actions : Array[Int32]
+  rewards : Array[Double]
+  values : Array[Double]
+  logprobs : Array[Double]
+  dones : Array[Bool]
+}
+pub fn GaeRolloutBuffer::compute_advantages(Self, next_value? : Double, gamma? : Double, lam? : Double) -> (Array[Double], Array[Double])
+pub fn GaeRolloutBuffer::new() -> Self
+pub fn GaeRolloutBuffer::push(Self, Array[Double], Int32, Double, Double, Double, Bool) -> Unit
+
+pub(all) struct GoalTransition {
+  obs : Array[Double]
+  action : Int32
+  achieved_goal : Array[Double]
+  desired_goal : Array[Double]
+  reward : Double
+  done : Bool
+}
+
+pub struct HerBuffer {
+  inner : ReplayBuffer
+  k_relabel : Int32
+}
+pub fn HerBuffer::new(capacity? : Int32, k_relabel? : Int32) -> Self
+pub fn HerBuffer::push_episode(Self, Array[GoalTransition]) -> Unit
+pub fn HerBuffer::size(Self) -> Int32
+
+pub struct NStepBuffer {
+  n : Int32
+  gamma : Double
+  queue : Array[Transition]
+}
+pub fn NStepBuffer::new(n? : Int32, gamma? : Double) -> Self
+pub fn NStepBuffer::push(Self, Transition) -> Transition?
+
 pub struct PrioritizedReplayBuffer {
   capacity : Int32
   tree : Array[Double]
@@ -16,7 +66,9 @@ pub struct PrioritizedReplayBuffer {
 }
 pub fn PrioritizedReplayBuffer::new(capacity? : Int32) -> Self
 pub fn PrioritizedReplayBuffer::push(Self, Transition, Double) -> Unit
+pub fn PrioritizedReplayBuffer::sample(Self, Int32, beta? : Double, seed? : UInt64) -> (Array[Int32], Array[Transition], Array[Double])
 pub fn PrioritizedReplayBuffer::total_priority(Self) -> Double
+pub fn PrioritizedReplayBuffer::update_priority(Self, Int32, Double) -> Unit
 
 pub struct ReplayBuffer {
   capacity : Int32

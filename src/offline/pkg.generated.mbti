@@ -2,17 +2,56 @@
 package "moonbitstack/moonrl/offline"
 
 import {
+  "moonbitstack/moondata/dataset",
+  "moonbitstack/moondl/nn",
   "moonbitstack/moonjax/spec",
 }
 
 // Values
 pub fn cql_penalty(@spec.Tensor, @spec.Tensor, alpha? : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn iq_learn_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, gamma? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn iql_expectile_loss(@spec.Tensor, tau? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn td3_bc_policy_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, alpha? : Double) -> @spec.Tensor raise @spec.Refused
 
 // Errors
 
 // Types and methods
+pub struct BehaviorCloning {
+  policy : @nn.Linear
+}
+pub fn BehaviorCloning::mse_loss(Self, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn BehaviorCloning::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct CqlAgent {
+  q_net : @nn.Linear
+  alpha : Double
+}
+pub fn CqlAgent::loss(Self, @spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn CqlAgent::new(Int32, Int32, alpha? : Double, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct DecisionTransformer {
+  proj : @nn.Linear
+  context_len : Int32
+}
+pub fn DecisionTransformer::new(Int32, Int32, context_len? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn DecisionTransformer::predict_from_dataset(Self, @dataset.TrajectoryDataset, Double) -> Array[@spec.Tensor] raise @spec.Refused
+
+pub struct GailDiscriminator {
+  net : @nn.Linear
+}
+pub fn GailDiscriminator::imitation_rewards(Self, @spec.Tensor, @spec.Tensor) -> Array[Double] raise @spec.Refused
+pub fn GailDiscriminator::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
+pub struct IqlAgent {
+  tau : Double
+  beta : Double
+}
+pub fn IqlAgent::awr_weights(Self, Array[Double], max_weight? : Double) -> Array[Double]
+pub fn IqlAgent::new(tau? : Double, beta? : Double) -> Self
+pub fn IqlAgent::value_loss(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 // Type aliases
 

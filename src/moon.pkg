@@ -2,7 +2,15 @@ import {
   "moonbitstack/moondl/nn" @dl_nn,
   "moonbitstack/moonjax/spec" @jax_spec,
   "moonbitstack/moonrl/algo",
+  "moonbitstack/moonrl/auto",
   "moonbitstack/moonrl/buffer",
   "moonbitstack/moonrl/env",
+  "moonbitstack/moonrl/marl",
+  "moonbitstack/moonrl/mb",
   "moonbitstack/moonrl/offline",
 }
+
+import {
+  "moonbitstack/moondl/nn" @dl_nn,
+  "moonbitstack/moonjax/spec" @jax_spec,
+} for "test"

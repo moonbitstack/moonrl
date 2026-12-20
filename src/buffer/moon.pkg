@@ -1,3 +1,7 @@
 import {
+  "moonbitlang/core/math",
+  "moonbitstack/moondata/col",
+  "moonbitstack/moondata/dataset",
   "moonbitstack/moonrand",
+  "moonbitstack/moonstat/metrics" @stat_metrics,
 }
