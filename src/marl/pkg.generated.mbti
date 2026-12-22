@@ -7,11 +7,24 @@ import {
 }
 
 // Values
+pub fn trueskill_update(Double, Double, Double, Double, beta? : Double) -> ((Double, Double), (Double, Double))
+
 pub fn vdn_mix(Array[Double]) -> Double
 
 // Errors
 
 // Types and methods
+pub struct CfrSolver {
+  n_actions_p0 : Int32
+  n_actions_p1 : Int32
+  regret_p0 : Array[Double]
+  regret_p1 : Array[Double]
+  strat_sum_p0 : Array[Double]
+  strat_sum_p1 : Array[Double]
+}
+pub fn CfrSolver::new(Int32, Int32) -> Self
+pub fn CfrSolver::solve(Self, Array[Array[Double]], iters? : Int32) -> (Array[Double], Array[Double])
+
 pub struct MappoCritic {
   net : @nn.Linear
 }

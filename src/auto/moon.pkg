@@ -5,6 +5,7 @@ import {
   "moonbitstack/moonjax/spec" @jax_spec,
   "moonbitstack/moonopt/bo",
   "moonbitstack/moonopt/spec" @opt_spec,
+  "moonbitstack/moonopt/swarm",
   "moonbitstack/moonrand",
   "moonbitstack/moonrl/env",
   "moonbitstack/moonstat/metrics" @stat_metrics,

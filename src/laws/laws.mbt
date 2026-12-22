@@ -121,3 +121,48 @@ pub fn episode_truncation_bound(
 } {
   step >= max_steps
 }
+
+///|
+/// Terminated transitions zero out bootstrap mask; truncated-only transitions keep bootstrapping (`1`).
+pub fn law_terminated_vs_truncated_mask(
+  terminated : Bool,
+  truncated : Bool,
+) -> Int32 where {
+  proof_ensure: mask => if terminated { mask == 0 } else { mask == 1 },
+} {
+  let _ = truncated
+  if terminated {
+    0
+  } else {
+    1
+  }
+}
+
+///|
+/// DAPO asymmetric clip interval `[1 - eps_low, 1 + eps_high]` always contains `1.0` (1000 milli).
+pub fn law_dapo_clip_contains_one(
+  eps_low : Int32,
+  eps_high : Int32,
+) -> Bool where {
+  proof_require: eps_low >= 0 &&
+  eps_low <= 1000 &&
+  eps_high >= 0 &&
+  eps_high <= 1000,
+  proof_ensure: ok => ok,
+} {
+  let lo = 1000 - eps_low
+  let hi = 1000 + eps_high
+  lo <= 1000 && 1000 <= hi
+}
+
+///|
+/// AEC turn-based multi-agent next player index always stays inside `[0, n_agents)`.
+pub fn law_aec_player_index_valid(
+  cur : Int32,
+  n_agents : Int32,
+) -> Int32 where {
+  proof_require: n_agents >= 1 && n_agents <= 1024 && cur >= 0 && cur < n_agents,
+  proof_ensure: next => next >= 0 && next < n_agents,
+} {
+  (cur + 1) % n_agents
+}

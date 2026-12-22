@@ -14,6 +14,12 @@ pub fn iq_learn_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, gam
 
 pub fn iql_expectile_loss(@spec.Tensor, tau? : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn outcome_rm_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn process_rm_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn rebrac_actor_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn td3_bc_policy_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, alpha? : Double) -> @spec.Tensor raise @spec.Refused
 
 // Errors

@@ -10,11 +10,27 @@ import {
 // Values
 pub fn cpo_project_step(Array[Double], Array[Double], Double, step_size? : Double) -> Array[Double]
 
+pub fn dapo_advantages(ArrayView[Double], min_std? : Double) -> Array[Double]?
+
+pub fn icm_curiosity_reward(@spec.Tensor, @spec.Tensor, scale? : Double) -> Double raise @spec.Refused
+
+pub fn munchausen_reward(Double, Double, alpha? : Double, tau? : Double, lo? : Double) -> Double
+
 pub fn policy_grad_step(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn ppo_clipped_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, clip_eps? : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn rloo_advantages(ArrayView[Double]) -> Array[Double]
+
+pub fn rnd_intrinsic_reward(@spec.Tensor, @spec.Tensor) -> Double raise @spec.Refused
+
+pub fn symexp(Double) -> Double
+
+pub fn symlog(Double) -> Double
+
 pub fn value_iteration(Int32, Int32, (Int32, Int32) -> (Int32, Double, Bool), gamma? : Double, tol? : Double, max_iter? : Int32) -> (Array[Double], Array[Int32])
+
+pub fn vtrace_targets(ArrayView[Double], ArrayView[Double], Double, ArrayView[Double], ArrayView[Double], gamma? : Double, rho_bar? : Double, c_bar? : Double) -> Array[Double] raise @spec.Refused
 
 // Errors
 

@@ -1,6 +1,6 @@
 name = "moonbitstack/moonrl"
 
-version = "0.2.2"
+version = "0.3.0"
 
 readme = "README.md"
 
@@ -10,27 +10,37 @@ license = "Apache-2.0"
 
 keywords = [
   "reinforcement-learning",
-  "rl",
+  "gymnasium",
+  "pettingzoo",
+  "stable-baselines3",
+  "cleanrl",
+  "torchrl",
   "ppo",
   "dqn",
   "sac",
+  "grpo",
+  "dapo",
+  "rloo",
   "gae",
+  "dreamerv3",
+  "muzero",
+  "cfr",
   "offline-rl",
-  "moonbit",
+  "marl",
 ]
 
-description = "Reinforcement Learning framework in MoonBit over moondl and moonjax: Env/VecEnv/wrappers, Replay/PER/NStep/HER/GAE/TrajectoryDataset buffers, bandits/tabular/Rainbow/PPO/GRPO/TD3/SAC/CMDP, offline/IRL, model-based RSSM/MCTS, MARL QMIX/PFSP, and auto/meta RL."
+description = "Reinforcement learning over moondl and moonjax: unified multi-space Env/ParallelEnv/AecEnv, Replay/PER/HER/GAE, Runner, PPO/V-trace/GRPO/RLOO/DAPO/SAC/RND/ICM, PRM/ORM, ReBRAC, DreamerV3 symlog, QMIX/CFR+/TrueSkill."
 
 import {
-  "moonbitstack/moondask@0.1.5",
-  "moonbitstack/moondata@0.3.1",
-  "moonbitstack/moondl@0.2.2",
-  "moonbitstack/moonjax@0.2.1",
+  "moonbitstack/moondask@0.1.6",
+  "moonbitstack/moondata@0.3.2",
+  "moonbitstack/moondl@0.3.0",
+  "moonbitstack/moonjax@0.3.0",
   "moonbitstack/moonknob@0.3.1",
-  "moonbitstack/moonopt@0.2.1",
+  "moonbitstack/moonopt@0.2.2",
   "moonbitstack/moonrand@0.2.3",
-  "moonbitstack/moonstat@0.2.1",
-  "moonbitstack/moonvec@0.2.4",
+  "moonbitstack/moonstat@0.2.2",
+  "moonbitstack/moonvec@0.2.5",
 }
 
 source = "src"

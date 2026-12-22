@@ -30,7 +30,7 @@ pub fn tune_ppo_hparams_pso(
     )
   }
   let obj = fn(p : Array[Double]) -> Double { -eval_policy(p[0], p[1]) }
-  let res = @bo.solve_pso(
+  let res = @swarm.solve_pso(
     obj,
     [clip_min, gamma_min],
     [clip_max, gamma_max],

@@ -3,17 +3,26 @@ package "moonbitstack/moonrl/env"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonjax/spec",
   "moonbitstack/moonrand/chacha",
 }
 
 // Values
 pub fn clip_action(Array[Double], Array[Double], Array[Double]) -> Array[Double]
 
+pub fn guard_masked_action(Int32, ArrayView[Bool]) -> Int32 raise @spec.Refused
+
 pub fn seed_bytes(UInt64) -> Bytes
 
 // Errors
 
 // Types and methods
+pub(all) enum Act {
+  Disc(Int32)
+  MultiDisc(Array[Int32])
+  Cont(Array[Double])
+}
+
 pub struct BanditEnv {
   means : Array[Double]
   sigma : Double
