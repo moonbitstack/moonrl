@@ -1,6 +1,6 @@
 name = "moonbitstack/moonrl"
 
-version = "0.3.1"
+version = "0.3.2"
 
 readme = "README.md"
 
@@ -32,15 +32,15 @@ keywords = [
 description = "Reinforcement learning over moondl and moonjax: unified multi-space Env/ParallelEnv/AecEnv, Replay/PER/HER/GAE, Runner, PPO/V-trace/GRPO/RLOO/DAPO/SAC/RND/ICM, PRM/ORM, ReBRAC, DreamerV3 symlog, QMIX/CFR+/TrueSkill."
 
 import {
-  "moonbitstack/moondask@0.1.7",
-  "moonbitstack/moondata@0.3.3",
-  "moonbitstack/moondl@0.3.1",
-  "moonbitstack/moonjax@0.3.1",
+  "moonbitstack/moondask@0.1.8",
+  "moonbitstack/moondata@0.3.4",
+  "moonbitstack/moondl@0.3.2",
+  "moonbitstack/moonjax@0.3.2",
   "moonbitstack/moonknob@0.4.0",
-  "moonbitstack/moonopt@0.2.3",
-  "moonbitstack/moonrand@0.3.1",
-  "moonbitstack/moonstat@0.2.3",
-  "moonbitstack/moonvec@0.2.6",
+  "moonbitstack/moonopt@0.2.4",
+  "moonbitstack/moonrand@0.4.0",
+  "moonbitstack/moonstat@0.2.4",
+  "moonbitstack/moonvec@0.2.7",
 }
 
 source = "src"
