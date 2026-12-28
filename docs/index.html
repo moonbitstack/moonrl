@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>moonrl — reinforcement learning in MoonBit</title>
 <meta name="description" content="moonrl is a reinforcement learning library in MoonBit: environments, replay buffers, GAE, DQN/PPO/GRPO, offline and model-based agents, multi-agent methods, AutoRL and proved invariants.">
+<meta property="og:title" content="moonrl — reinforcement learning in MoonBit">
+<meta property="og:description" content="Environments, replay buffers, GAE, DQN/PPO/GRPO, offline and model-based agents, multi-agent methods and AutoRL in one library.">
 <meta property="og:image" content="https://moonbitstack.github.io/moonrl/assets/logo.svg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M7 36C12 15 29 9 36 18C42 26 32 39 24 34C17 29 23 17 33 18C38 18.5 41.5 22 42.5 26.5' fill='none' stroke='%23e4572e' stroke-width='4.4' stroke-linecap='round'/%3E%3Ccircle cx='42.5' cy='26.5' r='4' fill='%23e4572e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +38,7 @@
       <div>
         <p class="eyebrow">Reinforcement learning · MoonBit</p>
         <h1 class="display"><b>One dot</b> on a<br>cold field,<br><em>learning</em> where<br>to go.</h1>
-        <p class="lede" style="margin-top:40px">Environments, replay buffers, GAE, DQN/PPO/GRPO, offline and model-based agents, multi-agent methods and AutoRL — built to let a policy wander, remember and improve.</p>
+        <p class="lede" style="margin-top:38px">Environments, replay buffers, GAE, DQN/PPO/GRPO, offline and model-based agents, multi-agent methods and AutoRL — in one library.</p>
         <div class="link-row" style="margin-top:30px">
           <a class="link accent" href="guide.html">Read the guide →</a>
           <a class="link" href="demo.html">Try the live demo</a>
@@ -50,6 +52,12 @@
           <circle class="agent-dot" cx="448" cy="68" r="5.5"/>
         </svg>
       </figure>
+    </section>
+
+    <section class="figures" aria-label="Library at a glance">
+      <div><b data-figure="packages">9</b><span>packages</span></div>
+      <div><b data-figure="entries">304</b><span>public entries</span></div>
+      <div><b data-figure="targets">4</b><span>production targets</span></div>
     </section>
 
     <section class="stack" aria-label="Packages">
@@ -92,7 +100,7 @@
       <div class="stack-item">
         <span class="idx">07</span>
         <h2>Auto</h2>
-        <p>Population-based training, PSO and TPE-ASHA search, MAML-RL adaptation and RL^2.</p>
+        <p>Population-based training, PSO and TPE-ASHA search, MAML-RL adaptation and RL².</p>
         <a href="api.html#pkg-auto">API →</a>
       </div>
       <div class="stack-item">
@@ -101,6 +109,32 @@
         <p>Proved invariants for ring buffers, SumTree, clipping, mixing weights, truncation and Lagrange bounds.</p>
         <a href="api.html#pkg-laws">API →</a>
       </div>
+    </section>
+
+    <section class="home-live" aria-label="Live engine sample">
+      <div class="live-copy">
+        <p class="eyebrow">Live · compiled from src/examples/browser</p>
+        <h2>The curve is <em>real.</em></h2>
+        <p>This line is drawn by the MoonBit engine compiled from the library. It steps a PPO policy on CartPole while you read, and plots the return of each finished episode.</p>
+        <div class="live-readout" aria-live="off">
+          <span>episode <b id="home-ep">—</b></span>
+          <span>step <b id="home-step">—</b></span>
+          <span>return <b id="home-return">—</b></span>
+          <span>action <b id="home-action">—</b></span>
+        </div>
+        <a class="link accent" href="demo.html">Open the full demo →</a>
+      </div>
+      <figure class="live-plot" style="margin:0">
+        <svg id="home-live-svg" viewBox="0 0 560 240" role="img" aria-label="Live episode return curve from the compiled engine">
+          <g stroke="var(--line)" stroke-width="1">
+            <path d="M0 24H560M0 80H560M0 136H560M0 192H560M0 222H560"/>
+          </g>
+          <path id="home-live-path" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d=""/>
+          <circle id="home-live-dot" cx="0" cy="0" r="4" fill="var(--accent)" opacity="0"/>
+          <text id="home-live-empty" class="stage-tag" x="8" y="236">waiting for the first episode</text>
+        </svg>
+        <figcaption><span>Episode return · PPO · CartPole</span><span id="home-live-status">loading engine…</span></figcaption>
+      </figure>
     </section>
 
     <section class="home-note">
@@ -141,5 +175,83 @@
     </footer>
   </main>
 </div>
+
+<script type="module">
+(() => {
+  const byId = (id) => document.getElementById(id);
+  const fmtSigned = (v, digits = 2) => {
+    const n = Number(v);
+    return (n >= 0 ? "+" : "") + n.toFixed(digits);
+  };
+  const empty = byId("home-live-empty");
+  const path = byId("home-live-path");
+  const dot = byId("home-live-dot");
+  const status = byId("home-live-status");
+
+  function drawCurve(curve) {
+    if (!curve || curve.length === 0) {
+      path.setAttribute("d", "");
+      dot.setAttribute("opacity", "0");
+      empty.setAttribute("opacity", "1");
+      return;
+    }
+    empty.setAttribute("opacity", "0");
+    const shown = curve.slice(-36);
+    let min = Math.min(...shown);
+    let max = Math.max(...shown);
+    if (max - min < 0.001) {
+      max += 1;
+      min -= 1;
+    }
+    const x0 = 8;
+    const x1 = 552;
+    const y0 = 22;
+    const y1 = 196;
+    const pts = shown.map((value, index) => {
+      const px = shown.length === 1 ? (x0 + x1) / 2 : x0 + (index / (shown.length - 1)) * (x1 - x0);
+      const py = y1 - ((value - min) / (max - min)) * (y1 - y0);
+      return [px, py];
+    });
+    path.setAttribute("d", pts.map(([x, y], i) => (i === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1)).join(" "));
+    const end = pts[pts.length - 1];
+    dot.setAttribute("cx", end[0].toFixed(1));
+    dot.setAttribute("cy", end[1].toFixed(1));
+    dot.setAttribute("opacity", "1");
+  }
+
+  function render(ppo) {
+    byId("home-ep").textContent = String(ppo.episode);
+    byId("home-step").textContent = String(ppo.ep_step);
+    byId("home-return").textContent = fmtSigned(ppo.ep_return);
+    byId("home-action").textContent = ppo.action === 1 ? "right" : "left";
+    status.textContent = "live · step " + ppo.total_steps;
+    drawCurve(ppo.curve);
+  }
+
+  import("./engine/moonrl.js").then((engine) => {
+    let ppo = JSON.parse(engine.moonrl_boot()).ppo;
+    render(ppo);
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      return;
+    }
+    let ticks = 0;
+    const timer = setInterval(() => {
+      if (document.hidden) {
+        return;
+      }
+      ppo = JSON.parse(engine.moonrl_ppo_step(10, -1));
+      render(ppo);
+      ticks += 1;
+      if (ticks > 240) {
+        clearInterval(timer);
+      }
+    }, 900);
+  }).catch(() => {
+    empty.textContent = "engine builds in the docs workflow";
+    status.textContent = "engine not built";
+  });
+})();
+</script>
 </body>
 </html>

@@ -207,6 +207,20 @@ def check_api() -> None:
     if "scripts/gen_api.py" not in api_text:
         fail("api.html: should mention scripts/gen_api.py")
 
+    index_path = DOCS / "index.html"
+    index_text = read(index_path) if index_path.exists() else ""
+    for key, value in gen_api.figures().items():
+        if f'data-figure="{key}">{value}</b>' not in index_text:
+            fail(f"index.html: figure {key} should be {value}; run python scripts/gen_api.py")
+    for marker in (
+        'import("./engine/moonrl.js")',
+        'id="home-live-path"',
+        'id="home-ep"',
+        'id="home-step"',
+    ):
+        if marker not in index_text:
+            fail(f"index.html: missing live engine marker {marker}")
+
 
 def check_demo() -> None:
     demo_path = DOCS / "demo.html"

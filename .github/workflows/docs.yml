@@ -42,7 +42,7 @@ jobs:
       - name: generate API reference
         run: |
           python3 scripts/gen_api.py
-          git diff --exit-code -- docs/api.html
+          git diff --exit-code -- docs/api.html docs/index.html
 
       - name: check docs snippets
         run: python3 scripts/check_snippets.py
