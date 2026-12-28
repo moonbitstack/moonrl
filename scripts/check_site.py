@@ -13,6 +13,7 @@ from __future__ import annotations
 import html
 import re
 import sys
+import urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,6 +34,16 @@ def fail(message: str) -> None:
 
 def read(path: Path) -> str:
     return path.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def mark_geometry(svg: str) -> tuple[str, ...]:
+    """Geometry fingerprint of a mark: every path and circle coordinate in order."""
+    return tuple(re.findall(r'\b(?:d|cx|cy|r)="([^"]+)"', svg))
+
+
+def logo_geometry() -> tuple[str, ...]:
+    logo_path = DOCS / "assets" / "logo.svg"
+    return mark_geometry(read(logo_path)) if logo_path.exists() else ()
 
 
 def check_required_files() -> None:
@@ -64,6 +75,15 @@ def check_pages() -> None:
             icon = re.search(r'<link\s+rel="icon"[^>]*href="([^"]+)"', text).group(1)
             if "xmlns='" not in icon or 'xmlns="' in icon:
                 fail(f"{name}: favicon data URI must use single-quoted xmlns attribute")
+            decoded = urllib.parse.unquote(icon)
+            for token in ("viewBox='0 0 64 64'", "translate(32 33.4)", "#e4572e", "A 23.5 23.5"):
+                if token not in decoded:
+                    fail(f"{name}: favicon should be the three-arc cube mark (missing {token!r})")
+        brand = re.search(r'<a class="brand"[^>]*>\s*(<svg[^>]*>.*?</svg>)', text, re.S)
+        if not brand:
+            fail(f"{name}: brand mark missing")
+        elif mark_geometry(brand.group(1)) != logo_geometry():
+            fail(f"{name}: brand mark geometry differs from docs/assets/logo.svg")
         if 'href="assets/site.css"' not in text:
             fail(f"{name}: missing site stylesheet link")
         if name == "api.html" and 'href="assets/api.css"' not in text:
@@ -139,8 +159,20 @@ def check_assets() -> None:
     logo_path = DOCS / "assets" / "logo.svg"
     if logo_path.exists():
         logo = read(logo_path)
-        if "xmlns=" not in logo or "<path" not in logo or "<circle" not in logo:
-            fail("logo.svg: expected an open curved mark with a dot")
+        for token in ('viewBox="0 0 64 64"', 'aria-label="moonrl"', "prefers-color-scheme: dark"):
+            if token not in logo:
+                fail(f"logo.svg: missing {token}")
+        if logo.count('class="arc"') != 3:
+            fail("logo.svg: expected three equal arcs around the cube")
+        if logo.count('class="node"') != 2 or logo.count('class="dot"') != 1:
+            fail("logo.svg: expected two hollow nodes and one accent node")
+
+    # The solid-cube cameo lives in site.js; keep its contract checked.
+    if "CAMEO_RATE = 0.2" not in js:
+        fail("site.js: solid-cube cameo should roll at 20%")
+    for token in ("sessionStorage", "CAMEO_MARK", "<polygon", '"solid-cube"'):
+        if token not in js:
+            fail(f"site.js: cameo guard missing {token!r}")
 
 
 def remove_nested_block(text: str, marker: str) -> str:

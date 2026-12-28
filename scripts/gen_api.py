@@ -31,17 +31,13 @@ PACKAGE_NOTES = {
 }
 
 FAVICON = (
-    "data:image/svg+xml,"
-    "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E"
-    "%3Cpath d='M7 36C12 15 29 9 36 18C42 26 32 39 24 34C17 29 23 17 33 18"
-    "C38 18.5 41.5 22 42.5 26.5' fill='none' stroke='%23e4572e' "
-    "stroke-width='4.4' stroke-linecap='round'/%3E"
-    "%3Ccircle cx='42.5' cy='26.5' r='4' fill='%23e4572e'/%3E%3C/svg%3E"
+    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg transform=%22translate%2832 33.4%29%22%3E%3Cpath d=%22M6.20 -22.67 A 23.5 23.5 0 0 1 22.73 5.96%22 fill=%22none%22 stroke=%22%2333231a%22 stroke-width=%223.6%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M16.53 16.70 A 23.5 23.5 0 0 1 -16.53 16.70%22 fill=%22none%22 stroke=%22%2333231a%22 stroke-width=%223.6%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M-22.73 5.96 A 23.5 23.5 0 0 1 -6.20 -22.67%22 fill=%22none%22 stroke=%22%2333231a%22 stroke-width=%223.6%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%220.00%22 cy=%22-23.50%22 r=%226.4%22 fill=%22%23e4572e%22/%3E%3Ccircle cx=%2220.35%22 cy=%2211.75%22 r=%223.4%22 fill=%22none%22 stroke=%22%2333231a%22 stroke-width=%223.6%22/%3E%3Ccircle cx=%22-20.35%22 cy=%2211.75%22 r=%223.4%22 fill=%22none%22 stroke=%22%2333231a%22 stroke-width=%223.6%22/%3E%3Cpath d=%22M0.00 -14.60 L12.64 -7.30 L12.64 7.30 L0.00 14.60 L-12.64 7.30 L-12.64 -7.30 Z%22 fill=%22none%22 stroke=%22%2333231a%22 stroke-width=%224.4%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M0 0 L-12.64 -7.30 M0 0 L12.64 -7.30 M0 0 L0.00 14.60%22 fill=%22none%22 stroke=%22%2333231a%22 stroke-width=%224.4%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E"
 )
 
-LOGO = """<svg viewBox="0 0 48 48" aria-hidden="true"><path class="trail"
- d="M7 36 C 12 15, 29 9, 36 18 C 42 26, 32 39, 24 34 C 17 29, 23 17, 33 18 C 38 18.5, 41.5 22, 42.5 26.5"/>
- <circle class="dot" cx="42.5" cy="26.5" r="3.6"/></svg>"""
+LOGO = (
+    '<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32 33.4)"><path d="M5.20 -22.92 A 23.5 23.5 0 0 1 22.45 6.96" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/><path d="M17.25 15.96 A 23.5 23.5 0 0 1 -17.25 15.96" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/><path d="M-22.45 6.96 A 23.5 23.5 0 0 1 -5.20 -22.92" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round"/><circle cx="0.00" cy="-23.50" r="4.5" fill="var(--accent)"/><circle cx="20.35" cy="11.75" r="3.4" fill="none" stroke="var(--ink)" stroke-width="2.2"/><circle cx="-20.35" cy="11.75" r="3.4" fill="none" stroke="var(--ink)" stroke-width="2.2"/><path d="M0.00 -13.80 L11.95 -6.90 L11.95 6.90 L0.00 13.80 L-11.95 6.90 L-11.95 -6.90 Z" fill="none" stroke="var(--ink)" stroke-width="2.8" stroke-linejoin="round"/><path d="M0 0 L-11.95 -6.90 M0 0 L11.95 -6.90 M0 0 L0.00 13.80" fill="none" stroke="var(--ink)" stroke-width="2.8" stroke-linecap="round"/></g></svg>'
+)
+
 
 PREFIX = re.compile(
     r"^pub(?P<open>\((?:all|open)\))?\s+(?P<kind>fn|struct|enum|trait|type|impl|using)\b"

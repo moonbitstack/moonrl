@@ -164,21 +164,10 @@ button {
 }
 
 .brand svg {
-  width: 25px;
-  height: 25px;
+  width: 30px;
+  height: 30px;
   overflow: visible;
   flex: none;
-}
-
-.brand .trail {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2.6;
-  stroke-linecap: round;
-}
-
-.brand .dot {
-  fill: var(--accent);
 }
 
 .site-nav {

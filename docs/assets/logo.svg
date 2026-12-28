@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="moonrl">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="moonrl">
   <style>
-    .trail { fill: none; stroke: #33231a; stroke-width: 3.4; stroke-linecap: round; }
+    .arc { fill: none; stroke: #33231a; stroke-linecap: round; }
+    .wire { fill: none; stroke: #33231a; stroke-linejoin: round; stroke-linecap: round; }
+    .node { fill: none; stroke: #33231a; }
     .dot { fill: #e4572e; }
     @media (prefers-color-scheme: dark) {
-      .trail { stroke: #e6eef5; }
+      .arc, .wire, .node { stroke: #e6eef5; }
       .dot { fill: #ff7a45; }
     }
   </style>
-  <path class="trail" d="M7 36 C 12 15, 29 9, 36 18 C 42 26, 32 39, 24 34 C 17 29, 23 17, 33 18 C 38 18.5, 41.5 22, 42.5 26.5"/>
-  <circle class="dot" cx="42.5" cy="26.5" r="3.6"/>
+  <g transform="translate(32 33.4)"><path class="arc" d="M5.20 -22.92 A 23.5 23.5 0 0 1 22.45 6.96" stroke-width="2.2"/><path class="arc" d="M17.25 15.96 A 23.5 23.5 0 0 1 -17.25 15.96" stroke-width="2.2"/><path class="arc" d="M-22.45 6.96 A 23.5 23.5 0 0 1 -5.20 -22.92" stroke-width="2.2"/><circle class="dot" cx="0.00" cy="-23.50" r="4.5"/><circle class="node" cx="20.35" cy="11.75" r="3.4" stroke-width="2.2"/><circle class="node" cx="-20.35" cy="11.75" r="3.4" stroke-width="2.2"/><path class="wire" d="M0.00 -13.80 L11.95 -6.90 L11.95 6.90 L0.00 13.80 L-11.95 6.90 L-11.95 -6.90 Z" stroke-width="2.8"/><path class="wire" d="M0 0 L-11.95 -6.90 M0 0 L11.95 -6.90 M0 0 L0.00 13.80" stroke-width="2.8"/></g>
 </svg>
