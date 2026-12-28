@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonrl — reinforcement learning in MoonBit</title>
+<meta name="description" content="moonrl is a reinforcement learning library in MoonBit: environments, replay buffers, GAE, DQN/PPO/GRPO, offline and model-based agents, multi-agent methods, AutoRL and proved invariants.">
+<meta property="og:image" content="https://moonbitstack.github.io/moonrl/assets/logo.svg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M7 36C12 15 29 9 36 18C42 26 32 39 24 34C17 29 23 17 33 18C38 18.5 41.5 22 42.5 26.5' fill='none' stroke='%23e4572e' stroke-width='4.4' stroke-linecap='round'/%3E%3Ccircle cx='42.5' cy='26.5' r='4' fill='%23e4572e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="site-head">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path class="trail" d="M7 36 C 12 15, 29 9, 36 18 C 42 26, 32 39, 24 34 C 17 29, 23 17, 33 18 C 38 18.5, 41.5 22, 42.5 26.5"/><circle class="dot" cx="42.5" cy="26.5" r="3.6"/></svg>
+      <span>moonrl</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html" class="on" aria-current="page">Overview</a>
+      <a href="guide.html">Guide</a>
+      <a href="api.html">API</a>
+      <a href="demo.html">Demo</a>
+      <a href="https://github.com/moonbitstack/moonrl" class="is-external" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme"><span class="theme-mark" aria-hidden="true"></span><span class="theme-word">Light</span></button>
+  </header>
+
+  <main id="main">
+    <section class="home-hero">
+      <div>
+        <p class="eyebrow">Reinforcement learning · MoonBit</p>
+        <h1 class="display"><b>One dot</b> on a<br>cold field,<br><em>learning</em> where<br>to go.</h1>
+        <p class="lede" style="margin-top:40px">Environments, replay buffers, GAE, DQN/PPO/GRPO, offline and model-based agents, multi-agent methods and AutoRL — built to let a policy wander, remember and improve.</p>
+        <div class="link-row" style="margin-top:30px">
+          <a class="link accent" href="guide.html">Read the guide →</a>
+          <a class="link" href="demo.html">Try the live demo</a>
+          <a class="link" href="https://mooncakes.io/docs/moonbitstack/moonrl" target="_blank" rel="noopener">moon add moonbitstack/moonrl</a>
+        </div>
+      </div>
+      <figure class="field" style="margin:0" aria-label="A single warm dot at the end of a faint route across a cool field">
+        <svg viewBox="0 0 460 340" role="img" aria-label="Faint route ending at one orange dot">
+          <path class="route" d="M24 286 C 72 282, 86 230, 128 224 C 168 218, 176 258, 214 244 C 252 230, 250 160, 292 152 C 334 144, 344 186, 380 156 C 402 138, 416 92, 448 68"/>
+          <circle class="agent-glow" cx="448" cy="68" r="17"/>
+          <circle class="agent-dot" cx="448" cy="68" r="5.5"/>
+        </svg>
+      </figure>
+    </section>
+
+    <section class="stack" aria-label="Packages">
+      <div class="stack-item">
+        <span class="idx">01</span>
+        <h2>Env</h2>
+        <p><code>Env</code>, multi-space wrappers, <code>VecEnv</code> and tasks from CartPole to GridWorld, Pendulum and bandits.</p>
+        <a href="api.html#pkg-env">API →</a>
+      </div>
+      <div class="stack-item">
+        <span class="idx">02</span>
+        <h2>Buffer</h2>
+        <p>Replay, SumTree priorities, N-step, HER, GAE rollouts and trajectory dataset bridges.</p>
+        <a href="api.html#pkg-buffer">API →</a>
+      </div>
+      <div class="stack-item">
+        <span class="idx">03</span>
+        <h2>Algo</h2>
+        <p>Bandits, tabular DP, DQN family, PPO/GRPO, A2C, DDPG/TD3/SAC, V-trace and safety steps.</p>
+        <a href="api.html#pkg-algo">API →</a>
+      </div>
+      <div class="stack-item">
+        <span class="idx">04</span>
+        <h2>Offline</h2>
+        <p>Behavior cloning, TD3+BC, CQL/IQL agents and losses, Decision Transformer and GAIL.</p>
+        <a href="api.html#pkg-offline">API →</a>
+      </div>
+      <div class="stack-item">
+        <span class="idx">05</span>
+        <h2>Model-based</h2>
+        <p>Ensemble world models, RSSM Dreamer, CEM and MPPI planners and MCTS search.</p>
+        <a href="api.html#pkg-mb">API →</a>
+      </div>
+      <div class="stack-item">
+        <span class="idx">06</span>
+        <h2>Multi-agent</h2>
+        <p>VDN and QMIX mixing, MAPPO critic, PSRO league, CFR solver and TrueSkill ratings.</p>
+        <a href="api.html#pkg-marl">API →</a>
+      </div>
+      <div class="stack-item">
+        <span class="idx">07</span>
+        <h2>Auto</h2>
+        <p>Population-based training, PSO and TPE-ASHA search, MAML-RL adaptation and RL^2.</p>
+        <a href="api.html#pkg-auto">API →</a>
+      </div>
+      <div class="stack-item">
+        <span class="idx">08</span>
+        <h2>Laws</h2>
+        <p>Proved invariants for ring buffers, SumTree, clipping, mixing weights, truncation and Lagrange bounds.</p>
+        <a href="api.html#pkg-laws">API →</a>
+      </div>
+    </section>
+
+    <section class="home-note">
+      <div>
+        <h2>Wide coverage.<br><em>Sharp loop.</em></h2>
+        <p style="margin-top:24px">Eight focused packages and one root module, all on the four production targets. Ring-buffer, SumTree, QMIX, GRPO, Lagrange and truncation invariants are proved in <code>src/laws</code> with <code>moon prove</code>.</p>
+        <a class="link" href="api.html#pkg-laws">Laws reference →</a>
+      </div>
+      <div>
+        <p>A first step is four lines: create an environment, reset it, step it and read the result.</p>
+        <figure class="code-figure">
+          <figcaption><span>MoonBit</span><span>quick start</span></figcaption>
+          <pre data-lang="mbt"><code>test "quick start" {
+  let env = @moonrl.CartPoleEnv::new()
+  let obs = @moonrl.Env::reset(env)
+  let step = @moonrl.Env::step(env, 1)
+  assert_eq(obs.length(), 4)
+  assert_eq(step.obs.length(), 4)
+  assert_eq(step.reward, 1.0)
+}</code></pre>
+        </figure>
+        <div class="link-row" style="margin-top:22px">
+          <a class="link" href="guide.html">Full guide →</a>
+          <a class="link" href="demo.html">Compiled browser demo →</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-foot">
+      <span>moonrl — reinforcement learning in MoonBit</span>
+      <div class="foot-links">
+        <a href="guide.html">Guide</a>
+        <a href="api.html">API</a>
+        <a href="demo.html">Demo</a>
+        <a href="https://github.com/moonbitstack/moonrl" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonrl" target="_blank" rel="noopener">mooncakes</a>
+      </div>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

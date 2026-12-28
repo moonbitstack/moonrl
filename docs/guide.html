@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide — moonrl</title>
+<meta name="description" content="A progressive guide to moonrl: environments, vectorised stepping, replay buffers, GAE, tabular learners, PPO/DQN losses, offline losses, AutoRL and proved invariants.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M7 36C12 15 29 9 36 18C42 26 32 39 24 34C17 29 23 17 33 18C38 18.5 41.5 22 42.5 26.5' fill='none' stroke='%23e4572e' stroke-width='4.4' stroke-linecap='round'/%3E%3Ccircle cx='42.5' cy='26.5' r='4' fill='%23e4572e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="site-head">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path class="trail" d="M7 36 C 12 15, 29 9, 36 18 C 42 26, 32 39, 24 34 C 17 29, 23 17, 33 18 C 38 18.5, 41.5 22, 42.5 26.5"/><circle class="dot" cx="42.5" cy="26.5" r="3.6"/></svg>
+      <span>moonrl</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="guide.html" class="on" aria-current="page">Guide</a>
+      <a href="api.html">API</a>
+      <a href="demo.html">Demo</a>
+      <a href="https://github.com/moonbitstack/moonrl" class="is-external" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme"><span class="theme-mark" aria-hidden="true"></span><span class="theme-word">Light</span></button>
+  </header>
+
+  <main id="main">
+    <section class="page-head">
+      <p class="eyebrow">Guide · one loop at a time</p>
+      <h1 class="display">Eight small <em>steps.</em></h1>
+      <p class="lede">From a single environment step to replay, advantages, value learners, policy losses, offline losses, tuning and proved invariants. Every block compiles against the current package; output is what the code prints.</p>
+    </section>
+
+    <div class="guide-layout">
+      <nav class="guide-toc" aria-label="Guide sections">
+        <a href="#step-01"><span>01</span>Environment</a>
+        <a href="#step-02"><span>02</span>VecEnv</a>
+        <a href="#step-03"><span>03</span>Replay</a>
+        <a href="#step-04"><span>04</span>GAE</a>
+        <a href="#step-05"><span>05</span>Value</a>
+        <a href="#step-06"><span>06</span>Agents</a>
+        <a href="#step-07"><span>07</span>Offline &amp; Auto</a>
+        <a href="#step-08"><span>08</span>Laws</a>
+      </nav>
+
+      <div class="guide-body">
+        <section class="step" id="step-01">
+          <p class="step-no">01 / Environment</p>
+          <h2>Reset, step, read the result.</h2>
+          <p>Add the package and open a CartPole environment. <code>reset</code> returns four observation values; <code>step</code> takes an action index and returns the next observation, reward and two termination flags.</p>
+          <figure class="code-figure">
+            <figcaption><span>MoonBit</span><span>step 01</span></figcaption>
+            <pre data-lang="mbt"><code>let env = @moonrl.CartPoleEnv::new()
+let obs = @moonrl.Env::reset(env)
+let step = @moonrl.Env::step(env, 1)
+println(obs.length())
+println(step.reward)
+println(step.terminated)</code></pre>
+            <pre data-lang="text">4
+1
+false</pre>
+          </figure>
+          <p>Pass <code>max_steps</code> to change when an unfinished episode truncates; the default is 200 steps. The same contract covers <code>GridWorldEnv</code>, <code>PendulumEnv</code>, <code>MountainCarEnv</code> and <code>BanditEnv</code>.</p>
+        </section>
+
+        <section class="step" id="step-02">
+          <p class="step-no">02 / Vectorised environments</p>
+          <h2>Step a batch in lock-step.</h2>
+          <p><code>VecEnv</code> wraps any array of environments that implement <code>Env</code>. <code>reset_all</code> returns one starting observation per lane, and <code>step_autoreset</code> steps every lane and resets finished ones in one call.</p>
+          <figure class="code-figure">
+            <figcaption><span>MoonBit</span><span>step 02</span></figcaption>
+            <pre data-lang="mbt"><code>let batch = @moonrl.VecEnv::new([
+  @moonrl.CartPoleEnv::new(max_steps=1),
+  @moonrl.CartPoleEnv::new(max_steps=1),
+])
+let starts = batch.reset_all()
+let out = batch.step_autoreset([1, 1])
+println(starts.length())
+println(out.length())
+println(out[0].truncated)</code></pre>
+            <pre data-lang="text">2
+2
+true</pre>
+          </figure>
+          <p>Wrappers such as <code>TimeLimitEnv</code>, <code>NormalizeObsEnv</code>, <code>NormalizeRewardEnv</code>, <code>FrameStackEnv</code> and <code>RecordEpisodeStatsEnv</code> compose over any environment without changing that contract.</p>
+        </section>
+
+        <section class="step" id="step-03">
+          <p class="step-no">03 / Replay memory</p>
+          <h2>Keep transitions, then sample.</h2>
+          <p><code>ReplayBuffer</code> stores <code>Transition</code> values in a ring and overwrites the oldest slot once full. <code>PrioritizedReplayBuffer</code> does the same with priorities summed in a SumTree; sampling returns indices, transitions and importance weights.</p>
+          <figure class="code-figure">
+            <figcaption><span>MoonBit</span><span>step 03</span></figcaption>
+            <pre data-lang="mbt"><code>let buf = @moonrl.ReplayBuffer::new(capacity=2)
+let tr : @moonrl.Transition = {
+  obs: [0.0, 1.0],
+  action: 1,
+  reward: 1.0,
+  next_obs: [0.1, 1.0],
+  done: false,
+}
+buf.push(tr)
+buf.push({
+  obs: [0.1, 1.0],
+  action: 0,
+  reward: 0.0,
+  next_obs: [0.2, 1.0],
+  done: true,
+})
+let sampled = buf.sample(3, seed=7)
+println(sampled.length())
+let per = @moonrl.PrioritizedReplayBuffer::new(capacity=4)
+per.push(tr, 2.5)
+per.push(tr, 1.5)
+println(per.total_priority())
+let (drawn, batch_per, weights) = per.sample(2, beta=0.6, seed=7)
+println(drawn.length())
+println(batch_per.length())
+println(weights[0] &gt; 0.0)</code></pre>
+            <pre data-lang="text">3
+4
+2
+2
+true</pre>
+          </figure>
+        </section>
+
+        <section class="step" id="step-04">
+          <p class="step-no">04 / Advantage estimation</p>
+          <h2>Generalised advantages in one pass.</h2>
+          <p><code>compute_gae</code> walks a rollout backwards and returns advantages and value targets, taking <code>next_value</code>, <code>gamma</code> and <code>lam</code> as optional parameters. <code>GaeRolloutBuffer</code> stores the same fields and computes them from a recorded rollout.</p>
+          <figure class="code-figure">
+            <figcaption><span>MoonBit</span><span>step 04</span></figcaption>
+            <pre data-lang="mbt"><code>let (adv, ret) = @moonrl.compute_gae(
+  [1.0, 1.0, 0.5, 1.0],
+  [0.5, 0.8, 1.2, 0.9],
+  [false, false, false, true],
+)
+println(adv.length())
+println(adv[0])
+println(ret[0])
+println(ret[3])
+let rollout = @moonrl.GaeRolloutBuffer::new()
+rollout.push([0.0], 1, 1.0, 0.5, -0.1, false)
+let (adv2, ret2) = rollout.compute_advantages()
+println(adv2.length())
+println(ret2.length())</code></pre>
+            <pre data-lang="text">4
+2.8495521982625
+3.3495521982625
+1
+1
+1</pre>
+          </figure>
+        </section>
+
+        <section class="step" id="step-05">
+          <p class="step-no">05 / Value learners</p>
+          <h2>Tables that improve on every step.</h2>
+          <p>Tabular learners are concrete values you can inspect. <code>QLearning</code> keeps a state-action table; update one cell and the greedy policy changes immediately. <code>GridWorldEnv</code> is the matching small grid task.</p>
+          <figure class="code-figure">
+            <figcaption><span>MoonBit</span><span>step 05</span></figcaption>
+            <pre data-lang="mbt"><code>let q = @moonrl.QLearning::new(4, 2, lr=0.1, gamma=0.9)
+q.update(0, 1, 1.0, 1, false)
+println(q.greedy(0))
+let grid = @moonrl.GridWorldEnv::new(width=5, height=5, max_steps=32)
+let start = @moonrl.Env::reset(grid)
+let stepped = @moonrl.Env::step(grid, 3)
+println(start.length())
+println(stepped.reward)
+println(stepped.terminated)</code></pre>
+            <pre data-lang="text">1
+2
+-0.1
+false</pre>
+          </figure>
+          <p>The same package carries bandits (<code>Ucb1</code>, <code>ThompsonSampling</code>, <code>LinUcb</code>), <code>ExpectedSarsa</code> and the neural value agents <code>DqnAgent</code>, <code>DoubleDqn</code>, <code>DuelingDqn</code>, <code>RainbowAgent</code>.</p>
+        </section>
+
+        <section class="step" id="step-06">
+          <p class="step-no">06 / Agents and tensor losses</p>
+          <h2>Step a policy, then score it.</h2>
+          <p>A <code>PpoAgent</code> pairs a linear actor with a linear critic; <code>select_action</code> returns the greedy action and the critic value. The tensor losses live on <code>moonjax/spec</code> tensors, imported as <code>@spec</code>.</p>
+          <figure class="code-figure">
+            <figcaption><span>MoonBit</span><span>step 06</span></figcaption>
+            <pre data-lang="mbt"><code>let env_top = @moonrl.CartPoleEnv::new()
+let agent_top = @moonrl.PpoAgent::new(4, 2, seed=42)
+let obs_top = @moonrl.Env::reset(env_top)
+let (action_top, value_top) = agent_top.select_action(obs_top)
+let next_top = @moonrl.Env::step(env_top, action_top)
+println(value_top.abs() &gt;= 0.0)
+println(action_top)
+println(next_top.reward)</code></pre>
+            <pre data-lang="text">true
+1
+1</pre>
+          </figure>
+          <figure class="code-figure">
+            <figcaption><span>MoonBit</span><span>tensor losses</span></figcaption>
+            <pre data-lang="mbt"><code>let logp_new = @spec.Tensor::from_array([-0.5, -0.8, -0.3, -1.2], shape=[4])
+let logp_old = @spec.Tensor::from_array([-0.6, -0.7, -0.5, -1.0], shape=[4])
+let adv_t = @spec.Tensor::from_array([1.2, -0.8, 0.5, -1.5], shape=[4])
+let loss = @moonrl.ppo_clipped_loss(logp_new, logp_old, adv_t, clip_eps=0.2)
+println(loss.item())
+let q_agent = @moonrl.DqnAgent::new(4, 2, seed=42)
+let obs_t = @spec.Tensor::from_array([0.01, 0.0, -0.01, 0.0], shape=[1, 4])
+let target_q = @spec.Tensor::from_array([0.5, -0.5], shape=[1, 2])
+let td_loss = q_agent.td_loss(obs_t, target_q)
+println(td_loss.item() &gt; 0.0)</code></pre>
+            <pre data-lang="text">0.006440240588740875
+true</pre>
+          </figure>
+        </section>
+
+        <section class="step" id="step-07">
+          <p class="step-no">07 / Offline losses and AutoRL</p>
+          <h2>Expectile, conservative penalties and PSO tuning.</h2>
+          <p>The offline package contributes an asymmetric IQL expectile loss and a CQL log-sum-exp penalty; <code>BehaviorCloning</code>, <code>CqlAgent</code>, <code>IqlAgent</code> and <code>DecisionTransformer</code> build on the same tensor primitives. In the <code>auto</code> package, <code>tune_ppo_hparams_pso</code> maximises a scoring function over the closed box of <code>clip_eps</code> and <code>gamma</code>.</p>
+          <figure class="code-figure">
+            <figcaption><span>MoonBit</span><span>step 07 · import moonbitstack/moonrl/auto</span></figcaption>
+            <pre data-lang="mbt"><code>let diff = @spec.Tensor::from_array([1.0, -2.0, 0.5, -0.5], shape=[4])
+let iql = @moonrl.iql_expectile_loss(diff, tau=0.7)
+println(iql.item())
+let q_vals = @spec.Tensor::from_array(
+  [1.0, 2.0, 3.0, 4.0, 0.5, 1.5, 2.5, 3.5],
+  shape=[2, 4],
+)
+let q_data = @spec.Tensor::from_array([1.0, 2.0], shape=[2])
+let cql = @moonrl.cql_penalty(q_vals, q_data, alpha=1.0)
+println(cql.item())
+let res = @auto.tune_ppo_hparams_pso(
+  fn(clip : Double, gamma : Double) -> Double {
+    let dc = clip - 0.2
+    let dg = gamma - 0.95
+    10.0 - 100.0 * dc * dc - 100.0 * dg * dg
+  },
+  n_particles=12,
+  max_iter=20,
+)
+println(res.best_score &gt; 9.5)
+println(res.best_clip_eps)
+println(res.best_gamma)</code></pre>
+            <pre data-lang="text">0.5375000000000001
+2.6901896985611957
+true
+0.2000484470525898
+0.9500658910302926</pre>
+          </figure>
+        </section>
+
+        <section class="step" id="step-08">
+          <p class="step-no">08 / Laws and mixing</p>
+          <h2>Invariants that are proved.</h2>
+          <p>The <code>laws</code> package holds small functions with <code>proof_require</code> and <code>proof_ensure</code> contracts, checked by <code>moon prove src/laws</code>. Multi-agent mixing starts with simple sums such as <code>vdn_mix</code>.</p>
+          <figure class="code-figure">
+            <figcaption><span>MoonBit</span><span>step 08 · import moonbitstack/moonrl/laws</span></figcaption>
+            <pre data-lang="mbt"><code>println(@laws.ring_next_pos(3, 4))
+println(@laws.sum_tree_len(8))
+println(@laws.discrete_action_valid(1, 2))
+println(@moonrl.vdn_mix([1.0, 2.0]))</code></pre>
+            <pre data-lang="text">0
+15
+1
+3</pre>
+          </figure>
+        </section>
+      </div>
+    </div>
+
+    <footer class="site-foot">
+      <span>moonrl — reinforcement learning in MoonBit</span>
+      <div class="foot-links">
+        <a href="index.html">Overview</a>
+        <a href="api.html">API</a>
+        <a href="demo.html">Demo</a>
+        <a href="https://github.com/moonbitstack/moonrl" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonrl" target="_blank" rel="noopener">mooncakes</a>
+      </div>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

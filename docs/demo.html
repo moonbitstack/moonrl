@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo — moonrl</title>
+<meta name="description" content="Interactive moonrl demo: PPO policy stepping on CartPole and DQN training on a gridworld, driven by the compiled MoonBit engine.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M7 36C12 15 29 9 36 18C42 26 32 39 24 34C17 29 23 17 33 18C38 18.5 41.5 22 42.5 26.5' fill='none' stroke='%23e4572e' stroke-width='4.4' stroke-linecap='round'/%3E%3Ccircle cx='42.5' cy='26.5' r='4' fill='%23e4572e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/demo.css">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="site-head">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path class="trail" d="M7 36 C 12 15, 29 9, 36 18 C 42 26, 32 39, 24 34 C 17 29, 23 17, 33 18 C 38 18.5, 41.5 22, 42.5 26.5"/><circle class="dot" cx="42.5" cy="26.5" r="3.6"/></svg>
+      <span>moonrl</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="index.html">Overview</a>
+      <a href="guide.html">Guide</a>
+      <a href="api.html">API</a>
+      <a href="demo.html" class="on" aria-current="page">Demo</a>
+      <a href="https://github.com/moonbitstack/moonrl" class="is-external" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme"><span class="theme-mark" aria-hidden="true"></span><span class="theme-word">Light</span></button>
+  </header>
+
+  <main id="main">
+    <section class="demo-head">
+      <div>
+        <p class="eyebrow">Live demo · compiled MoonBit engine</p>
+        <h1 class="display">Watch one dot <em>learn.</em></h1>
+      </div>
+      <p class="lede">Every readout below is computed by <code>docs/engine/moonrl.js</code>, built from <code>src/examples/browser</code>. Step a policy, sample the replay buffer and watch the episode return settle.</p>
+    </section>
+
+    <div class="demo-tabs" role="tablist" aria-label="Demo environment">
+      <button class="demo-tab" id="tab-ppo" role="tab" aria-selected="true" aria-controls="demo-panel" type="button">Pendulum · PPO</button>
+      <button class="demo-tab" id="tab-dqn" role="tab" aria-selected="false" aria-controls="demo-panel" type="button">Gridworld · Q-learning</button>
+      <span class="demo-meta engine-status" id="engine-state">loading engine…</span>
+    </div>
+
+    <div class="demo-grid" id="demo-panel" role="tabpanel" aria-labelledby="tab-ppo">
+      <section class="demo-stage" aria-label="Live visualization">
+        <div class="stage-frame">
+          <div class="stage-label">
+            <b id="stage-title">CartPole · PPO policy stepping</b>
+            <span id="stage-sub">state s → action a → reward r</span>
+          </div>
+          <svg id="stage-svg" viewBox="0 0 640 380" role="img" aria-label="CartPole trajectory or gridworld agent view">
+            <g id="scene-ppo">
+              <line class="grid-line" x1="96" y1="300" x2="544" y2="300"/>
+              <g class="stage-stroke" opacity=".35">
+                <path d="M96 294 V306 M153 294 V306 M210 294 V306 M267 294 V306 M320 294 V306 M373 294 V306 M430 294 V306 M487 294 V306 M544 294 V306"/>
+              </g>
+              <text class="stage-tag" x="96" y="324">-2.4</text>
+              <text class="stage-tag" x="308" y="324">0</text>
+              <text class="stage-tag" x="512" y="324">+2.4</text>
+              <text class="stage-tag" x="96" y="52">x · pole angle θ</text>
+              <polyline id="ppo-trail" fill="none" stroke="var(--accent)" stroke-opacity=".28" stroke-width="1" points=""/>
+              <g id="ppo-cart">
+                <rect x="288" y="274" width="64" height="30" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.4"/>
+                <circle cx="304" cy="310" r="6" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+                <circle cx="336" cy="310" r="6" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+              </g>
+              <line id="ppo-pole" class="stage-stroke-accent" x1="320" y1="274" x2="320" y2="154" stroke-width="2.2"/>
+              <circle id="ppo-pivot" class="stage-accent" cx="320" cy="274" r="4"/>
+              <circle id="ppo-tip" cx="320" cy="154" r="4.2" fill="var(--ink)"/>
+              <text id="ppo-marker" class="stage-tag" x="320" y="188" text-anchor="middle">θ</text>
+              <text id="ppo-float" class="stage-tag" x="320" y="360" text-anchor="middle">step 0 · return +0.0</text>
+            </g>
+            <g id="scene-dqn" hidden>
+              <g id="dqn-marks"></g>
+              <polyline id="dqn-trail" fill="none" stroke="var(--accent)" stroke-opacity=".35" stroke-width="1.4" points=""/>
+              <circle id="dqn-agent" class="stage-accent" cx="0" cy="0" r="7"/>
+              <text class="stage-tag" x="182" y="30">gridworld · 5 × 5 · goal bottom-right</text>
+              <text class="stage-tag" x="182" y="360">replay batch updates a one-hot Q table</text>
+            </g>
+          </svg>
+        </div>
+        <div class="demo-controls">
+          <button class="control primary" id="btn-step" type="button">Step</button>
+          <button class="control" id="btn-run" type="button">Run 24</button>
+          <button class="control" id="btn-reset" type="button">Reset</button>
+          <span class="spacer"></span>
+        </div>
+        <p class="demo-note" id="demo-note">PPO selects a greedy action from a linear actor and pushes each transition into both a uniform and a prioritised replay buffer. The engine returns JSON; this page only draws it.</p>
+      </section>
+
+      <aside class="demo-side">
+        <div class="readout" aria-live="off">
+          <div><span>Episode</span><b id="r-episode">—</b></div>
+          <div><span>Step</span><b id="r-step">—</b></div>
+          <div><span>Return</span><b id="r-return">—</b></div>
+          <div><span>Action</span><b id="r-action">—</b></div>
+          <div><span id="r-value-label">Critic value</span><b id="r-value">—</b></div>
+          <div><span id="r-aux-label">GAE adv[0]</span><b id="r-aux">—</b></div>
+          <div><span>Buffer</span><b id="r-buffer">—</b></div>
+          <div><span id="r-priority-label">PER total</span><b id="r-priority">—</b></div>
+        </div>
+        <div class="curve-box">
+          <div class="cap"><span>Episode return</span><span id="curve-last">no episodes yet</span></div>
+          <svg id="curve-svg" viewBox="0 0 420 150" role="img" aria-label="Episode return curve">
+            <g stroke="var(--line)" stroke-width="1">
+              <path d="M0 24H420M0 74H420M0 124H420"/>
+            </g>
+            <path id="curve-path" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d=""/>
+            <circle id="curve-dot" cx="0" cy="0" r="3.4" fill="var(--accent)" opacity="0"/>
+            <text id="curve-empty" class="stage-tag" x="8" y="140">finish an episode to plot its return</text>
+          </svg>
+        </div>
+        <div class="samples">
+          <div class="cap"><span>Replay samples · ReplayBuffer::sample</span><button id="btn-sample" type="button">Sample 4</button></div>
+          <div id="sample-list"><p class="sample-empty">Press Sample to draw transitions from the engine's replay buffer.</p></div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="site-foot">
+      <span>moonrl — reinforcement learning in MoonBit</span>
+      <div class="foot-links">
+        <a href="index.html">Overview</a>
+        <a href="guide.html">Guide</a>
+        <a href="api.html">API</a>
+        <a href="https://github.com/moonbitstack/moonrl" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonrl" target="_blank" rel="noopener">mooncakes</a>
+      </div>
+    </footer>
+  </main>
+</div>
+
+<script type="module">
+const $$ = (id) => document.getElementById(id);
+const fmt = (v, digits = 3) => {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return "0";
+  return (Math.abs(n) < 0.0005 && digits >= 3 ? 0 : n).toFixed(digits);
+};
+const fmtSigned = (v, digits = 2) => {
+  const n = Number(v);
+  const s = n.toFixed(digits);
+  return n > 0 ? "+" + s : s;
+};
+
+const ACTION_NAMES = ["up", "down", "left", "right"];
+const GRID = 5;
+const CELL = 50;
+const GRID_X = 195;
+const GRID_Y = 64;
+const cx = (x) => GRID_X + x * CELL + CELL / 2;
+const cy = (y) => GRID_Y + y * CELL + CELL / 2;
+
+let engine = null;
+let state = {
+  mode: "ppo",
+  ppo: null,
+  dqn: null,
+  ppoTrail: [],
+  dqnTrail: [],
+  samples: [],
+};
+
+function setEngineStatus(text, isError) {
+  const el = $$("engine-state");
+  el.textContent = text;
+  el.parentElement && el.classList.toggle("is-error", !!isError);
+  el.classList.toggle("is-error", !!isError);
+}
+
+function buildDqnGrid() {
+  const marks = $$("dqn-marks");
+  const ns = "http://www.w3.org/2000/svg";
+  for (let i = 0; i <= GRID; i++) {
+    const v = document.createElementNS(ns, "line");
+    v.setAttribute("x1", GRID_X + i * CELL);
+    v.setAttribute("x2", GRID_X + i * CELL);
+    v.setAttribute("y1", GRID_Y);
+    v.setAttribute("y2", GRID_Y + GRID * CELL);
+    v.setAttribute("class", "grid-line");
+    marks.appendChild(v);
+    const h = document.createElementNS(ns, "line");
+    h.setAttribute("y1", GRID_Y + i * CELL);
+    h.setAttribute("y2", GRID_Y + i * CELL);
+    h.setAttribute("x1", GRID_X);
+    h.setAttribute("x2", GRID_X + GRID * CELL);
+    h.setAttribute("class", "grid-line");
+    marks.appendChild(h);
+  }
+  const goalX = cx(GRID - 1);
+  const goalY = cy(GRID - 1);
+  const ring = document.createElementNS(ns, "circle");
+  ring.setAttribute("cx", goalX);
+  ring.setAttribute("cy", goalY);
+  ring.setAttribute("r", "12");
+  ring.setAttribute("fill", "none");
+  ring.setAttribute("stroke", "var(--ink)");
+  ring.setAttribute("stroke-width", "1.4");
+  marks.appendChild(ring);
+  const core = document.createElementNS(ns, "circle");
+  core.setAttribute("cx", goalX);
+  core.setAttribute("cy", goalY);
+  core.setAttribute("r", "3");
+  core.setAttribute("fill", "var(--ink)");
+  marks.appendChild(core);
+}
+
+function renderPpo() {
+  const p = state.ppo;
+  const x = Number(p.obs[0]);
+  const theta = Number(p.obs[2]);
+  const track = 200;
+  const clamped = Math.max(-2.4, Math.min(2.4, x));
+  const cartX = 320 + (clamped / 2.4) * track;
+  const cart = $$("ppo-cart");
+  cart.setAttribute("transform", `translate(${(cartX - 320).toFixed(2)}, 0)`);
+  const pivotX = cartX;
+  const pivotY = 274;
+  const length = 126;
+  const tipX = pivotX + Math.sin(theta) * length;
+  const tipY = pivotY - Math.cos(theta) * length;
+  const pole = $$("ppo-pole");
+  pole.setAttribute("x1", pivotX.toFixed(2));
+  pole.setAttribute("y1", pivotY);
+  pole.setAttribute("x2", tipX.toFixed(2));
+  pole.setAttribute("y2", tipY.toFixed(2));
+  const pivot = $$("ppo-pivot");
+  pivot.setAttribute("cx", pivotX.toFixed(2));
+  pivot.setAttribute("cy", pivotY);
+  const tip = $$("ppo-tip");
+  tip.setAttribute("cx", tipX.toFixed(2));
+  tip.setAttribute("cy", tipY.toFixed(2));
+  const marker = $$("ppo-marker");
+  marker.setAttribute("x", (pivotX + Math.sin(theta) * length * 0.72).toFixed(2));
+  marker.setAttribute("y", (pivotY - Math.cos(theta) * length * 0.72 + 4).toFixed(2));
+  $$("ppo-float").setAttribute("x", pivotX.toFixed(2));
+  $$("ppo-float").textContent = `step ${p.ep_step} · return ${fmtSigned(p.ep_return, 2)}`;
+  state.ppoTrail.push([tipX, tipY]);
+  if (state.ppoTrail.length > 56) state.ppoTrail.shift();
+  $$("ppo-trail").setAttribute(
+    "points",
+    state.ppoTrail.map(([tx, ty]) => `${tx.toFixed(1)},${ty.toFixed(1)}`).join(" ")
+  );
+}
+
+function renderDqn() {
+  const d = state.dqn;
+  const gx = cx(Number(d.x));
+  const gy = cy(Number(d.y));
+  const agent = $$("dqn-agent");
+  agent.setAttribute("cx", gx);
+  agent.setAttribute("cy", gy);
+  state.dqnTrail.push([gx, gy]);
+  if (state.dqnTrail.length > 56) state.dqnTrail.shift();
+  $$("dqn-trail").setAttribute(
+    "points",
+    state.dqnTrail.map(([tx, ty]) => `${tx.toFixed(1)},${ty.toFixed(1)}`).join(" ")
+  );
+}
+
+function renderCurve(curve) {
+  const path = $$("curve-path");
+  const dot = $$("curve-dot");
+  const empty = $$("curve-empty");
+  const last = $$("curve-last");
+  if (!curve || curve.length === 0) {
+    path.setAttribute("d", "");
+    dot.setAttribute("opacity", "0");
+    empty.setAttribute("opacity", "1");
+    last.textContent = "no episodes yet";
+    return;
+  }
+  empty.setAttribute("opacity", "0");
+  const shown = curve.slice(-40);
+  let min = Math.min(...shown);
+  let max = Math.max(...shown);
+  if (max - min < 0.001) {
+    max += 1;
+    min -= 1;
+  }
+  const padX = 8;
+  const top = 18;
+  const bottom = 132;
+  const width = 420 - padX * 2;
+  let d = "";
+  const pts = [];
+  shown.forEach((v, i) => {
+    const px = padX + (shown.length === 1 ? width / 2 : (i / (shown.length - 1)) * width);
+    const py = bottom - ((v - min) / (max - min)) * (bottom - top);
+    pts.push([px, py]);
+    d += (i === 0 ? "M" : "L") + px.toFixed(1) + " " + py.toFixed(1);
+  });
+  path.setAttribute("d", d);
+  const end = pts[pts.length - 1];
+  dot.setAttribute("cx", end[0].toFixed(1));
+  dot.setAttribute("cy", end[1].toFixed(1));
+  dot.setAttribute("opacity", "1");
+  last.textContent = `last ${fmtSigned(shown[shown.length - 1], 2)} · ${curve.length} ep`;
+}
+
+function renderReadout() {
+  if (state.mode === "ppo") {
+    const p = state.ppo;
+    $$("r-episode").textContent = String(p.episode);
+    $$("r-step").textContent = String(p.ep_step);
+    $$("r-return").textContent = fmtSigned(p.ep_return, 2);
+    $$("r-action").textContent = p.action === 1 ? "1 · right" : "0 · left";
+    $$("r-value-label").textContent = "Critic value";
+    $$("r-value").textContent = fmtSigned(p.value, 4);
+    $$("r-aux-label").textContent = "GAE adv[0]";
+    $$("r-aux").textContent = fmtSigned(p.adv0, 4);
+    $$("r-buffer").textContent = `${p.total_steps} pushes`;
+    $$("r-priority-label").textContent = "PER total";
+    $$("r-priority").textContent = fmt(p.priority_total, 1);
+  } else {
+    const d = state.dqn;
+    $$("r-episode").textContent = String(d.episode);
+    $$("r-step").textContent = String(d.ep_step);
+    $$("r-return").textContent = fmtSigned(d.ep_return, 2);
+    $$("r-action").textContent = `${d.action} · ${ACTION_NAMES[d.action] || "?"}`;
+    $$("r-value-label").textContent = "Epsilon";
+    $$("r-value").textContent = fmt(d.epsilon, 3);
+    $$("r-aux-label").textContent = "Last reward";
+    $$("r-aux").textContent = fmtSigned(d.reward, 2);
+    $$("r-buffer").textContent = `${d.buffer} stored`;
+    $$("r-priority-label").textContent = "Updates";
+    $$("r-priority").textContent = String(d.updates||0);
+  }
+}
+
+function renderSamples() {
+  const list = $$("sample-list");
+  if (!state.samples.length) {
+    list.innerHTML = '<p class="sample-empty">Press Sample to draw transitions from the engine\'s replay buffer.</p>';
+    return;
+  }
+  const rows = state.samples.map((s, i) => {
+    const actionText = state.mode === "dqn"
+      ? `${s.action} · ${ACTION_NAMES[s.action] || "?"}`
+      : s.action === 1 ? "1 · right" : "0 · left";
+    const from = state.mode === "dqn"
+      ? `(${Number(s.obs[0])}, ${Number(s.obs[1])})`
+      : `x ${fmt(s.obs[0], 2)} · θ ${fmt(s.obs[2], 2)}`;
+    const to = state.mode === "dqn"
+      ? `(${Number(s.next[0])}, ${Number(s.next[1])})`
+      : `x ${fmt(s.next[0], 2)} · θ ${fmt(s.next[2], 2)}`;
+    return `<div class="sample-row"><b>#${i + 1}</b><span>a=${actionText} · r=${fmtSigned(s.reward, 2)}</span><span>${from} → ${to}${s.done ? " · done" : ""}</span><span>${s.done ? "done" : "live"}</span></div>`;
+  });
+  list.innerHTML = rows.join("");
+}
+
+function renderAll() {
+  const isPpo = state.mode === "ppo";
+  $$("scene-ppo").toggleAttribute("hidden", !isPpo);
+  $$("scene-dqn").toggleAttribute("hidden", isPpo);
+  $$("tab-ppo").setAttribute("aria-selected", isPpo ? "true" : "false");
+  $$("tab-dqn").setAttribute("aria-selected", isPpo ? "false" : "true");
+  $$("stage-title").textContent = isPpo ? "CartPole · PPO policy stepping" : "Gridworld · DQN-family Q-learning";
+  $$("stage-sub").textContent = isPpo ? "state s → action a → reward r" : "GridWorldEnv · sampled Q update · epsilon decay";
+  $$("demo-note").textContent = isPpo
+    ? "PPO selects a greedy action from a linear actor and pushes each transition into both a uniform and a prioritised replay buffer. The engine returns JSON; this page only draws it."
+    : "GridWorldEnv from the library feeds a tabular Q-learner: epsilon-greedy actions, ReplayBuffer sampling and greedy updates through QLearning. Resets happen automatically when an episode ends.";
+  if (state.ppo) renderPpo();
+  if (state.dqn) renderDqn();
+  renderReadout();
+  renderCurve(isPpo ? state.ppo.curve : state.dqn.curve);
+  renderSamples();
+}
+
+function applySnapshot(patch) {
+  if (patch.ppo) state.ppo = patch.ppo;
+  if (patch.dqn) state.dqn = patch.dqn;
+}
+
+async function boot() {
+  try {
+    engine = await import("./engine/moonrl.js");
+  } catch (err) {
+    setEngineStatus("engine not built — run the Docs workflow", true);
+    ["btn-step", "btn-run", "btn-reset", "btn-sample"].forEach((id) => {
+      $(id).disabled = true;
+    });
+    document.querySelector(".demo-note").textContent =
+      "The compiled engine is generated by the Docs workflow into docs/engine/moonrl.js. It is not checked into the repository.";
+    return;
+  }
+  if (!engine || typeof engine.moonrl_boot !== "function") {
+    setEngineStatus("engine exports missing", true);
+    return;
+  }
+  setEngineStatus("engine ready · compiled from src/examples/browser");
+  buildDqnGrid();
+  const initial = JSON.parse(engine.moonrl_boot());
+  state.ppo = initial.ppo;
+  state.dqn = initial.dqn;
+  renderAll();
+
+  $$("tab-ppo").addEventListener("click", () => {
+    if (state.mode !== "ppo") {
+      state.mode = "ppo";
+      renderAll();
+    }
+  });
+  $$("tab-dqn").addEventListener("click", () => {
+    if (state.mode !== "dqn") {
+      state.mode = "dqn";
+      renderAll();
+    }
+  });
+  $$("btn-step").addEventListener("click", () => {
+    if (state.mode === "ppo") {
+      state.ppo = JSON.parse(engine.moonrl_ppo_step(1, -1));
+    } else {
+      state.dqn = JSON.parse(engine.moonrl_dqn_train(1));
+    }
+    renderAll();
+  });
+  $$("btn-run").addEventListener("click", () => {
+    if (state.mode === "ppo") {
+      state.ppo = JSON.parse(engine.moonrl_ppo_step(24, -1));
+    } else {
+      state.dqn = JSON.parse(engine.moonrl_dqn_train(24));
+    }
+    renderAll();
+  });
+  $$("btn-reset").addEventListener("click", () => {
+    state.ppoTrail = [];
+    state.dqnTrail = [];
+    state.samples = [];
+    if (state.mode === "ppo") {
+      state.ppo = JSON.parse(engine.moonrl_ppo_reset());
+      $$("ppo-trail").setAttribute("points", "");
+    } else {
+      state.dqn = JSON.parse(engine.moonrl_dqn_reset());
+      $$("dqn-trail").setAttribute("points", "");
+    }
+    renderAll();
+  });
+  $$("btn-sample").addEventListener("click", () => {
+    const res = JSON.parse(engine.moonrl_sample(state.mode, 4));
+    state.samples = res.samples || [];
+    renderSamples();
+  });
+}
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+boot();
+</script>
+</body>
+</html>

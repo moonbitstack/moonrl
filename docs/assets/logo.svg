@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="moonrl">
+  <style>
+    .trail { fill: none; stroke: #33231a; stroke-width: 3.4; stroke-linecap: round; }
+    .dot { fill: #e4572e; }
+    @media (prefers-color-scheme: dark) {
+      .trail { stroke: #e6eef5; }
+      .dot { fill: #ff7a45; }
+    }
+  </style>
+  <path class="trail" d="M7 36 C 12 15, 29 9, 36 18 C 42 26, 32 39, 24 34 C 17 29, 23 17, 33 18 C 38 18.5, 41.5 22, 42.5 26.5"/>
+  <circle class="dot" cx="42.5" cy="26.5" r="3.6"/>
+</svg>

@@ -1,6 +1,10 @@
+<p><img src="docs/assets/logo.svg" alt="moonrl" width="56" height="56"></p>
+
 # moonrl
 
 Reinforcement Learning framework in MoonBit over `moondl` and `moonjax`: deterministic `Env`/`VecEnv` (`step_autoreset`), Kleisli wrappers (`TimeLimit`/`NormalizeObs`/`NormalizeReward`/`FrameStack`/`RecordEpisodeStats`), benchmark suites (`CartPole`, `Bandit`, `GridWorld`, `MountainCar`, `Pendulum`, `MatrixGame`), `ReplayBuffer`/`PrioritizedReplayBuffer` (SumTree `sample` + `update_priority`), `NStepBuffer`, `HerBuffer`, `GaeRolloutBuffer`, `@moondata/dataset.TrajectoryDataset` adapters, `@moonstat/metrics.iqm_bootstrap_ci`, bandits (`UCB1`, `ThompsonSampling`, `LinUCB`), tabular DP (`value_iteration`, `Q-Learning`, `ExpectedSARSA`), discrete value (`DQN`, `Double`, `Dueling`, `C51`, `Rainbow`), policy gradient & continuous control (`A2C`, `PPO`, `GroupRelativePolicy`, `DDPG`, `TD3`, `SAC`), safe CMDP (`PpoLagrangian`, `cpo_project_step`), offline/IRL (`BehaviorCloning`, `td3_bc_policy_loss`, `CqlAgent`, `IqlAgent`, `DecisionTransformer`, `GailDiscriminator`, `iq_learn_loss`), model-based & tree search (`EnsembleWorldModel`, `RssmDreamer` over `&SequenceLayer`, `CemPlanner`, `MppiPlanner`, `Mcts`), MARL (`VDN`, monotonic `QmixMixer`, `MappoCritic`, `PfspLeague`), and `auto` (`PbtPopulation`, `tune_ppo_hparams_pso`, `tune_rl_iqm_tpe_asha`, `maml_rl_adapt`, `Rl2Policy`).
+
+[Homepage](https://moonbitstack.github.io/moonrl/) · [Guide](https://moonbitstack.github.io/moonrl/guide.html) · [API reference](https://moonbitstack.github.io/moonrl/api.html) · [mooncakes](https://mooncakes.io/docs/moonbitstack/moonrl) · [Live demo](https://moonbitstack.github.io/moonrl/demo.html)
 
 ## Architecture
 
