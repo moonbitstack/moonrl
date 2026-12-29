@@ -54,10 +54,15 @@
       </figure>
     </section>
 
-    <section class="figures" aria-label="Library at a glance">
-      <div><b data-figure="packages">9</b><span>packages</span></div>
-      <div><b data-figure="entries">304</b><span>public entries</span></div>
-      <div><b data-figure="targets">4</b><span>production targets</span></div>
+    <section class="horizon-ledger" aria-label="Library at a glance">
+      <div class="horizon-track" aria-hidden="true"></div>
+      <div class="horizon-items">
+        <span><b data-figure="packages">9</b> packages</span>
+        <i class="horizon-sep" aria-hidden="true">·</i>
+        <span><b data-figure="entries">304</b> public entries</span>
+        <i class="horizon-sep" aria-hidden="true">·</i>
+        <span><b data-figure="targets">4</b> production targets</span>
+      </div>
     </section>
 
     <section class="stack" aria-label="Packages">
@@ -230,6 +235,10 @@
 
   import("./engine/moonrl.js").then((engine) => {
     let ppo = JSON.parse(engine.moonrl_boot()).ppo;
+    const t0 = performance.now();
+    while ((!ppo.curve || ppo.curve.length < 8) && ppo.total_steps < 640 && performance.now() - t0 < 220) {
+      ppo = JSON.parse(engine.moonrl_ppo_step(24, -1));
+    }
     render(ppo);
     const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduce) {

@@ -290,7 +290,43 @@ fn write_ppo_json(sb : StringBuilder, p : PpoState) -> Unit {
 }
 
 ///|
+fn write_ints(sb : StringBuilder, values : Array[Int32]) -> Unit {
+  sb.write_string("[")
+  for i = 0; i < values.length(); i = i + 1 {
+    if i > 0 {
+      sb.write_string(",")
+    }
+    sb.write_string(values[i].to_string())
+  }
+  sb.write_string("]")
+}
+
+///|
 fn write_dqn_json(sb : StringBuilder, d : DqnState) -> Unit {
+  let q_max : Array[Double] = []
+  let q_best : Array[Int32] = []
+  for s = 0; s < Q_STATES; s = s + 1 {
+    let row = d.agent.q[s]
+    let mut best_a : Int32 = 0
+    let mut best_v = row[0]
+    let mut min_v = row[0]
+    for a = 1; a < Q_ACTIONS; a = a + 1 {
+      let v = row[a]
+      if v > best_v {
+        best_v = v
+        best_a = a
+      }
+      if v < min_v {
+        min_v = v
+      }
+    }
+    q_max.push(best_v)
+    if (best_v - min_v).abs() < 0.000001 {
+      q_best.push(-1)
+    } else {
+      q_best.push(best_a)
+    }
+  }
   sb.write_string("{\"x\":")
   sb.write_string(d.view_x.to_string())
   sb.write_string(",\"y\":")
@@ -317,6 +353,10 @@ fn write_dqn_json(sb : StringBuilder, d : DqnState) -> Unit {
   sb.write_string(d.count.to_string())
   sb.write_string(",\"curve\":")
   write_doubles(sb, d.curve)
+  sb.write_string(",\"q_max\":")
+  write_doubles(sb, q_max)
+  sb.write_string(",\"q_best\":")
+  write_ints(sb, q_best)
   sb.write_string("}")
 }
 

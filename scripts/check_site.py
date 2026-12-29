@@ -236,8 +236,10 @@ def check_api() -> None:
 
     if set(pkg for pkg, _kind, _name in expected) - set(pkg for pkg, _kind, _name in actual):
         fail("api.html: package sections missing")
-    if "scripts/gen_api.py" not in api_text:
-        fail("api.html: should mention scripts/gen_api.py")
+    if "scripts/gen_api.py" in api_text:
+        fail("api.html: internal generator script name should not appear in published copy")
+    if "Targets: wasm, wasm-gc, js, native." not in api_text:
+        fail("api.html: missing target summary")
 
     index_path = DOCS / "index.html"
     index_text = read(index_path) if index_path.exists() else ""
@@ -274,6 +276,11 @@ def check_demo() -> None:
         'id="btn-reset"',
         'id="btn-sample"',
         'id="curve-path"',
+        'id="ppo-arc"',
+        'id="ppo-vel"',
+        'id="dqn-cells"',
+        "q_max",
+        "q_best",
     ):
         if marker not in demo:
             fail(f"docs/demo.html: missing {marker}")

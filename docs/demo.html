@@ -41,7 +41,7 @@
     </section>
 
     <div class="demo-tabs" role="tablist" aria-label="Demo environment">
-      <button class="demo-tab" id="tab-ppo" role="tab" aria-selected="true" aria-controls="demo-panel" type="button">Pendulum · PPO</button>
+      <button class="demo-tab" id="tab-ppo" role="tab" aria-selected="true" aria-controls="demo-panel" type="button">CartPole · PPO</button>
       <button class="demo-tab" id="tab-dqn" role="tab" aria-selected="false" aria-controls="demo-panel" type="button">Gridworld · Q-learning</button>
       <span class="demo-meta engine-status" id="engine-state">loading engine…</span>
     </div>
@@ -55,34 +55,47 @@
           </div>
           <svg id="stage-svg" viewBox="0 0 640 380" role="img" aria-label="CartPole trajectory or gridworld agent view">
             <g id="scene-ppo">
-              <line class="grid-line" x1="96" y1="300" x2="544" y2="300"/>
-              <g class="stage-stroke" opacity=".35">
-                <path d="M96 294 V306 M153 294 V306 M210 294 V306 M267 294 V306 M320 294 V306 M373 294 V306 M430 294 V306 M487 294 V306 M544 294 V306"/>
+              <line class="grid-line" x1="64" y1="308" x2="576" y2="308"/>
+              <g class="stage-stroke" opacity=".32">
+                <path d="M64 301 V315 M128 303 V313 M192 303 V313 M256 303 V313 M320 299 V317 M384 303 V313 M448 303 V313 M512 303 V313 M576 301 V315"/>
               </g>
-              <text class="stage-tag" x="96" y="324">-2.4</text>
-              <text class="stage-tag" x="308" y="324">0</text>
-              <text class="stage-tag" x="512" y="324">+2.4</text>
-              <text class="stage-tag" x="96" y="52">x · pole angle θ</text>
-              <polyline id="ppo-trail" fill="none" stroke="var(--accent)" stroke-opacity=".28" stroke-width="1" points=""/>
+              <text class="stage-tag" x="64" y="332">-2.4</text>
+              <text class="stage-tag" x="320" y="332" text-anchor="middle">0</text>
+              <text class="stage-tag" x="576" y="332" text-anchor="end">+2.4</text>
+              <text class="stage-tag" x="64" y="34">x · pole angle θ · cart velocity ẋ</text>
+              <polyline id="ppo-trail" fill="none" stroke="var(--accent)" stroke-opacity=".3" stroke-width="1.2" points=""/>
+              <line id="ppo-plumb" x1="320" y1="274" x2="320" y2="104" stroke="var(--faint)" stroke-width="1" stroke-dasharray="3 4" opacity=".65"/>
+              <path id="ppo-arc" fill="none" stroke="var(--accent)" stroke-width="1.4" opacity=".8" d=""/>
+              <g id="ppo-vel-group">
+                <line id="ppo-vel" x1="320" y1="292" x2="320" y2="292" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
+                <path id="ppo-vel-head" fill="var(--ink)" d=""/>
+              </g>
               <g id="ppo-cart">
-                <rect x="288" y="274" width="64" height="30" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.4"/>
-                <circle cx="304" cy="310" r="6" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
-                <circle cx="336" cy="310" r="6" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+                <rect x="274" y="272" width="92" height="36" rx="3" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>
+                <circle cx="296" cy="312" r="7.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+                <circle cx="296" cy="312" r="2" fill="var(--ink)"/>
+                <circle cx="344" cy="312" r="7.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+                <circle cx="344" cy="312" r="2" fill="var(--ink)"/>
               </g>
-              <line id="ppo-pole" class="stage-stroke-accent" x1="320" y1="274" x2="320" y2="154" stroke-width="2.2"/>
-              <circle id="ppo-pivot" class="stage-accent" cx="320" cy="274" r="4"/>
-              <circle id="ppo-tip" cx="320" cy="154" r="4.2" fill="var(--ink)"/>
-              <text id="ppo-marker" class="stage-tag" x="320" y="188" text-anchor="middle">θ</text>
-              <text id="ppo-float" class="stage-tag" x="320" y="360" text-anchor="middle">step 0 · return +0.0</text>
+              <line id="ppo-pole" class="stage-stroke-accent" x1="320" y1="272" x2="320" y2="112" stroke-width="4" stroke-linecap="round"/>
+              <circle id="ppo-pivot" cx="320" cy="272" r="5" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/>
+              <circle id="ppo-tip" cx="320" cy="112" r="5" fill="var(--ink)"/>
+              <text id="ppo-marker" class="stage-tag" x="342" y="218" text-anchor="start">θ</text>
+              <text id="ppo-float" class="stage-tag" x="320" y="362" text-anchor="middle">step 0 · return +0.0</text>
             </g>
             <g id="scene-dqn" hidden>
+              <g id="dqn-cells"></g>
               <g id="dqn-marks"></g>
-              <polyline id="dqn-trail" fill="none" stroke="var(--accent)" stroke-opacity=".35" stroke-width="1.4" points=""/>
-              <circle id="dqn-agent" class="stage-accent" cx="0" cy="0" r="7"/>
-              <text class="stage-tag" x="195" y="42">gridworld · 5 × 5 · goal bottom-right</text>
-              <text class="stage-tag" x="195" y="352">replay samples update the Q table</text>
+              <g id="dqn-arrows"></g>
+              <polyline id="dqn-trail" fill="none" stroke="var(--accent)" stroke-opacity=".42" stroke-width="1.6" points=""/>
+              <circle id="dqn-agent" class="stage-accent" cx="0" cy="0" r="8"/>
+              <circle id="dqn-agent-ring" cx="0" cy="0" r="13" fill="none" stroke="var(--accent)" stroke-width="1.2" opacity=".45"/>
             </g>
           </svg>
+          <div class="stage-foot">
+            <span id="stage-foot-left">CartPole-v1 style physics · linear actor + critic</span>
+            <span id="stage-foot-right">angle arc θ · velocity vector ẋ</span>
+          </div>
         </div>
         <div class="demo-controls">
           <button class="control primary" id="btn-step" type="button">Step</button>
@@ -150,9 +163,9 @@ const fmtSigned = (v, digits = 2) => {
 
 const ACTION_NAMES = ["up", "down", "left", "right"];
 const GRID = 5;
-const CELL = 50;
-const GRID_X = 195;
-const GRID_Y = 64;
+const CELL = 56;
+const GRID_X = 180;
+const GRID_Y = 50;
 const cx = (x) => GRID_X + x * CELL + CELL / 2;
 const cy = (y) => GRID_Y + y * CELL + CELL / 2;
 
@@ -174,8 +187,48 @@ function setEngineStatus(text, isError) {
 }
 
 function buildDqnGrid() {
+  const cells = $$("dqn-cells");
   const marks = $$("dqn-marks");
+  const arrows = $$("dqn-arrows");
   const ns = "http://www.w3.org/2000/svg";
+  cells.innerHTML = "";
+  marks.innerHTML = "";
+  arrows.innerHTML = "";
+  for (let y = 0; y < GRID; y++) {
+    for (let x = 0; x < GRID; x++) {
+      const s = y * GRID + x;
+      const rect = document.createElementNS(ns, "rect");
+      rect.setAttribute("id", `dqn-cell-${s}`);
+      rect.setAttribute("x", GRID_X + x * CELL + 1);
+      rect.setAttribute("y", GRID_Y + y * CELL + 1);
+      rect.setAttribute("width", CELL - 2);
+      rect.setAttribute("height", CELL - 2);
+      rect.setAttribute("fill", "var(--accent)");
+      rect.setAttribute("fill-opacity", "0");
+      cells.appendChild(rect);
+
+      if (!(x === GRID - 1 && y === GRID - 1)) {
+        const arrow = document.createElementNS(ns, "path");
+        arrow.setAttribute("id", `dqn-arrow-${s}`);
+        arrow.setAttribute("fill", "none");
+        arrow.setAttribute("stroke", "var(--ink)");
+        arrow.setAttribute("stroke-opacity", "0");
+        arrow.setAttribute("stroke-width", "1.4");
+        arrow.setAttribute("stroke-linecap", "round");
+        arrow.setAttribute("stroke-linejoin", "round");
+        arrows.appendChild(arrow);
+
+        const qtxt = document.createElementNS(ns, "text");
+        qtxt.setAttribute("id", `dqn-q-${s}`);
+        qtxt.setAttribute("x", GRID_X + (x + 1) * CELL - 5);
+        qtxt.setAttribute("y", GRID_Y + (y + 1) * CELL - 5);
+        qtxt.setAttribute("text-anchor", "end");
+        qtxt.setAttribute("class", "stage-tag");
+        qtxt.setAttribute("opacity", "0");
+        arrows.appendChild(qtxt);
+      }
+    }
+  }
   for (let i = 0; i <= GRID; i++) {
     const v = document.createElementNS(ns, "line");
     v.setAttribute("x1", GRID_X + i * CELL);
@@ -197,15 +250,15 @@ function buildDqnGrid() {
   const ring = document.createElementNS(ns, "circle");
   ring.setAttribute("cx", goalX);
   ring.setAttribute("cy", goalY);
-  ring.setAttribute("r", "12");
+  ring.setAttribute("r", "14");
   ring.setAttribute("fill", "none");
   ring.setAttribute("stroke", "var(--ink)");
-  ring.setAttribute("stroke-width", "1.4");
+  ring.setAttribute("stroke-width", "1.5");
   marks.appendChild(ring);
   const core = document.createElementNS(ns, "circle");
   core.setAttribute("cx", goalX);
   core.setAttribute("cy", goalY);
-  core.setAttribute("r", "3");
+  core.setAttribute("r", "3.5");
   core.setAttribute("fill", "var(--ink)");
   marks.appendChild(core);
 }
@@ -213,15 +266,16 @@ function buildDqnGrid() {
 function renderPpo() {
   const p = state.ppo;
   const x = Number(p.obs[0]);
+  const xDot = Number(p.obs[1]) || 0;
   const theta = Number(p.obs[2]);
-  const track = 200;
+  const track = 212;
   const clamped = Math.max(-2.4, Math.min(2.4, x));
   const cartX = 320 + (clamped / 2.4) * track;
   const cart = $$("ppo-cart");
   cart.setAttribute("transform", `translate(${(cartX - 320).toFixed(2)}, 0)`);
   const pivotX = cartX;
-  const pivotY = 274;
-  const length = 126;
+  const pivotY = 272;
+  const length = 160;
   const tipX = pivotX + Math.sin(theta) * length;
   const tipY = pivotY - Math.cos(theta) * length;
   const pole = $$("ppo-pole");
@@ -235,11 +289,57 @@ function renderPpo() {
   const tip = $$("ppo-tip");
   tip.setAttribute("cx", tipX.toFixed(2));
   tip.setAttribute("cy", tipY.toFixed(2));
+
+  const plumb = $$("ppo-plumb");
+  plumb.setAttribute("x1", pivotX.toFixed(2));
+  plumb.setAttribute("x2", pivotX.toFixed(2));
+  plumb.setAttribute("y1", pivotY);
+  plumb.setAttribute("y2", pivotY - length - 10);
+
+  const arcR = 54;
+  const arcEl = $$("ppo-arc");
   const marker = $$("ppo-marker");
-  marker.setAttribute("x", (pivotX + Math.sin(theta) * length * 0.72).toFixed(2));
-  marker.setAttribute("y", (pivotY - Math.cos(theta) * length * 0.72 + 4).toFixed(2));
-  $$("ppo-float").setAttribute("x", pivotX.toFixed(2));
-  $$("ppo-float").textContent = `step ${p.ep_step} · return ${fmtSigned(p.ep_return, 2)}`;
+  if (Math.abs(theta) > 0.015) {
+    const startX = pivotX;
+    const startY = pivotY - arcR;
+    const endX = pivotX + Math.sin(theta) * arcR;
+    const endY = pivotY - Math.cos(theta) * arcR;
+    const sweep = theta >= 0 ? 1 : 0;
+    arcEl.setAttribute("d", `M ${startX.toFixed(1)} ${startY.toFixed(1)} A ${arcR} ${arcR} 0 0 ${sweep} ${endX.toFixed(1)} ${endY.toFixed(1)}`);
+    const mid = theta * 0.5;
+    marker.setAttribute("x", (pivotX + Math.sin(mid) * (arcR + 14)).toFixed(1));
+    marker.setAttribute("y", (pivotY - Math.cos(mid) * (arcR + 14) + 3).toFixed(1));
+    marker.setAttribute("text-anchor", theta >= 0 ? "start" : "end");
+    marker.textContent = `θ ${fmtSigned(theta, 2)}`;
+  } else {
+    arcEl.setAttribute("d", "");
+    marker.setAttribute("x", (pivotX + 12).toFixed(1));
+    marker.setAttribute("y", (pivotY - arcR - 6).toFixed(1));
+    marker.setAttribute("text-anchor", "start");
+    marker.textContent = "θ 0.00";
+  }
+
+  const velLen = Math.max(-68, Math.min(68, xDot * 34));
+  const velLine = $$("ppo-vel");
+  const velHead = $$("ppo-vel-head");
+  if (Math.abs(velLen) > 4) {
+    const dir = velLen >= 0 ? 1 : -1;
+    const vx0 = pivotX + dir * 48;
+    const vx1 = vx0 + velLen;
+    const vy = 290;
+    velLine.setAttribute("x1", vx0.toFixed(1));
+    velLine.setAttribute("x2", vx1.toFixed(1));
+    velLine.setAttribute("y1", vy);
+    velLine.setAttribute("y2", vy);
+    velHead.setAttribute("d", `M ${vx1.toFixed(1)} ${vy} L ${(vx1 - dir * 7).toFixed(1)} ${vy - 4} L ${(vx1 - dir * 7).toFixed(1)} ${vy + 4} Z`);
+  } else {
+    velLine.setAttribute("x1", pivotX.toFixed(1));
+    velLine.setAttribute("x2", pivotX.toFixed(1));
+    velHead.setAttribute("d", "");
+  }
+
+  $$("ppo-float").setAttribute("x", Math.max(110, Math.min(530, pivotX)).toFixed(2));
+  $$("ppo-float").textContent = `step ${p.ep_step} · return ${fmtSigned(p.ep_return, 2)} · ẋ ${fmtSigned(xDot, 2)}`;
   state.ppoTrail.push([tipX, tipY]);
   if (state.ppoTrail.length > 56) state.ppoTrail.shift();
   $$("ppo-trail").setAttribute(
@@ -250,11 +350,72 @@ function renderPpo() {
 
 function renderDqn() {
   const d = state.dqn;
+  const qMax = Array.isArray(d.q_max) ? d.q_max : [];
+  const qBest = Array.isArray(d.q_best) ? d.q_best : [];
+  let minQ = 0;
+  let maxQ = 0;
+  for (let i = 0; i < qMax.length; i++) {
+    const v = Number(qMax[i]);
+    if (v < minQ) minQ = v;
+    if (v > maxQ) maxQ = v;
+  }
+  const span = maxQ - minQ;
+  for (let y = 0; y < GRID; y++) {
+    for (let x = 0; x < GRID; x++) {
+      const s = y * GRID + x;
+      const cell = $$(`dqn-cell-${s}`);
+      if (cell && qMax.length > s) {
+        const v = Number(qMax[s]);
+        const norm = span > 0.0001 ? Math.max(0, Math.min(1, (v - minQ) / span)) : 0;
+        const opacity = Math.abs(v) < 0.0001 ? 0 : (0.06 + norm * 0.28);
+        cell.setAttribute("fill-opacity", opacity.toFixed(3));
+      }
+      if (x === GRID - 1 && y === GRID - 1) continue;
+      const arrow = $$(`dqn-arrow-${s}`);
+      const qtxt = $$(`dqn-q-${s}`);
+      const best = qBest.length > s ? Number(qBest[s]) : -1;
+      if (arrow) {
+        if (best >= 0 && best <= 3) {
+          const ax = cx(x);
+          const ay = cy(y) - 3;
+          let pathD = "";
+          if (best === 0) {
+            pathD = `M ${ax} ${ay + 7} L ${ax} ${ay - 7} M ${ax - 4} ${ay - 3} L ${ax} ${ay - 7} L ${ax + 4} ${ay - 3}`;
+          } else if (best === 1) {
+            pathD = `M ${ax} ${ay - 7} L ${ax} ${ay + 7} M ${ax - 4} ${ay + 3} L ${ax} ${ay + 7} L ${ax + 4} ${ay + 3}`;
+          } else if (best === 2) {
+            pathD = `M ${ax + 7} ${ay} L ${ax - 7} ${ay} M ${ax - 3} ${ay - 4} L ${ax - 7} ${ay} L ${ax - 3} ${ay + 4}`;
+          } else {
+            pathD = `M ${ax - 7} ${ay} L ${ax + 7} ${ay} M ${ax + 3} ${ay - 4} L ${ax + 7} ${ay} L ${ax + 3} ${ay + 4}`;
+          }
+          arrow.setAttribute("d", pathD);
+          arrow.setAttribute("stroke-opacity", "0.55");
+        } else {
+          arrow.setAttribute("d", "");
+          arrow.setAttribute("stroke-opacity", "0");
+        }
+      }
+      if (qtxt && qMax.length > s) {
+        const v = Number(qMax[s]);
+        if (Math.abs(v) > 0.0005) {
+          qtxt.textContent = v.toFixed(1);
+          qtxt.setAttribute("opacity", "0.72");
+        } else {
+          qtxt.setAttribute("opacity", "0");
+        }
+      }
+    }
+  }
   const gx = cx(Number(d.x));
   const gy = cy(Number(d.y));
   const agent = $$("dqn-agent");
   agent.setAttribute("cx", gx);
   agent.setAttribute("cy", gy);
+  const ring = $$("dqn-agent-ring");
+  if (ring) {
+    ring.setAttribute("cx", gx);
+    ring.setAttribute("cy", gy);
+  }
   state.dqnTrail.push([gx, gy]);
   if (state.dqnTrail.length > 56) state.dqnTrail.shift();
   $$("dqn-trail").setAttribute(
@@ -362,6 +523,12 @@ function renderAll() {
   $$("tab-dqn").setAttribute("aria-selected", isPpo ? "false" : "true");
   $$("stage-title").textContent = isPpo ? "CartPole · PPO policy stepping" : "Gridworld · DQN-family Q-learning";
   $$("stage-sub").textContent = isPpo ? "state s → action a → reward r" : "GridWorldEnv · sampled Q update · epsilon decay";
+  $$("stage-foot-left").textContent = isPpo
+    ? "CartPole physics · linear actor + critic"
+    : "gridworld · 5 × 5 · goal bottom-right";
+  $$("stage-foot-right").textContent = isPpo
+    ? "angle arc θ · velocity vector ẋ"
+    : "replay samples update the Q table";
   $$("demo-note").textContent = isPpo
     ? "PPO selects a greedy action from a linear actor and pushes each transition into both a uniform and a prioritised replay buffer. The engine returns JSON; this page only draws it."
     : "GridWorldEnv from the library feeds a tabular Q-learner: epsilon-greedy actions, ReplayBuffer sampling and greedy updates through QLearning. Resets happen automatically when an episode ends.";
@@ -398,6 +565,14 @@ async function boot() {
   const initial = JSON.parse(engine.moonrl_boot());
   state.ppo = initial.ppo;
   state.dqn = initial.dqn;
+  const t0 = performance.now();
+  while ((!state.ppo.curve || state.ppo.curve.length < 8) && state.ppo.total_steps < 640 && performance.now() - t0 < 220) {
+    state.ppo = JSON.parse(engine.moonrl_ppo_step(24, -1));
+  }
+  const td0 = performance.now();
+  while ((!state.dqn.curve || state.dqn.curve.length < 8) && state.dqn.total_steps < 384 && performance.now() - td0 < 180) {
+    state.dqn = JSON.parse(engine.moonrl_dqn_train(24));
+  }
   renderAll();
 
   $$("tab-ppo").addEventListener("click", () => {

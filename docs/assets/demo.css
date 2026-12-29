@@ -68,16 +68,32 @@
 .stage-frame {
   position: relative;
   border: 1px solid var(--line);
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
-  padding: 18px;
+  border-radius: 3px;
+  background: var(--code-bg);
+  padding: 18px 20px 14px;
   overflow: hidden;
+}
+
+.stage-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-family: "DM Mono", monospace;
+  font-size: 9px;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+  color: var(--faint);
 }
 
 .stage-frame svg {
   display: block;
   width: 100%;
   height: auto;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .stage-label {

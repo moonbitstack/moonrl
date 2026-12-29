@@ -11,15 +11,15 @@
   --line-strong: #33231a45;
   --accent: #e4572e;
   --accent-ink: #b83f1c;
-  --code-bg: #e6edf1;
+  --code-bg: #f6f9fb;
   --shadow: 0 20px 60px #33231a12;
 }
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0d1319;
-  --bg-soft: #121a22;
-  --dot: #22303b;
+  --bg: #0c1217;
+  --bg-soft: #111920;
+  --dot: #202d38;
   --ink: #e3edf5;
   --ink-strong: #f2f8fc;
   --soft: #8ea4b8;
@@ -28,7 +28,7 @@ html[data-theme="dark"] {
   --line-strong: #e3edf54a;
   --accent: #ff7a45;
   --accent-ink: #ff9a6e;
-  --code-bg: #111a23;
+  --code-bg: #101820;
   --shadow: 0 24px 70px #00000055;
 }
 
@@ -147,8 +147,8 @@ button {
   display: flex;
   align-items: center;
   gap: 28px;
-  min-height: 98px;
-  border-bottom: 0;
+  min-height: 92px;
+  border-bottom: 1px solid var(--line);
 }
 
 .brand {
@@ -197,8 +197,20 @@ button {
 }
 
 .site-nav a.on {
-  color: var(--ink);
-  border-bottom-color: var(--accent);
+  color: var(--ink-strong);
+  border-bottom-color: transparent;
+}
+
+.site-nav a.on::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
 }
 
 .site-nav a.is-external::after {
@@ -488,6 +500,7 @@ pre {
   padding: 20px 22px;
   background: var(--code-bg);
   border: 1px solid var(--line);
+  border-radius: 3px;
   overflow-x: auto;
   font-family: "DM Mono", monospace;
   font-size: 12.5px;
@@ -521,7 +534,7 @@ th code,
 
 pre[data-lang="text"],
 pre.output {
-  background: transparent;
+  background: var(--bg-soft);
   color: var(--soft);
 }
 
@@ -719,47 +732,76 @@ pre + pre {
   height: 300px;
 }
 
-.figures {
-  margin-top: 104px;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.figures div {
+.horizon-ledger {
+  margin-top: 108px;
+  padding: 18px 0 0;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 26px;
+  position: relative;
+}
+
+.horizon-track {
+  position: relative;
+  flex: 1 1 220px;
+  height: 1px;
+  background: var(--line-strong);
+  min-width: 120px;
+}
+
+.horizon-track::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.horizon-track::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -2.5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+}
+
+.horizon-items {
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 14px;
-  padding: 26px 0 24px;
-  border-right: 1px solid var(--line);
-  min-width: 0;
+  gap: 8px 20px;
+  font-family: "DM Mono", monospace;
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--soft);
 }
 
-.figures div + div {
-  padding-left: 34px;
+.horizon-items span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
 }
 
-.figures div:last-child {
-  border-right: 0;
-}
-
-.figures b {
-  font-weight: 300;
-  font-size: clamp(32px, 3.3vw, 46px);
-  line-height: 1;
-  letter-spacing: -.04em;
+.horizon-items b {
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: .01em;
   color: var(--ink-strong);
   font-variant-numeric: tabular-nums;
 }
 
-.figures span {
-  font-family: "DM Mono", monospace;
-  font-size: 9.5px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--soft);
-  line-height: 1.5;
+.horizon-sep {
+  color: var(--faint);
 }
 
 .stack {
@@ -988,7 +1030,7 @@ pre + pre {
 }
 
 @media (max-width: 920px) {
-  .figures {
+  .horizon-ledger {
     margin-top: 72px;
   }
   .stack {
@@ -1009,20 +1051,19 @@ pre + pre {
 }
 
 @media (max-width: 680px) {
-  .figures div {
-    flex-direction: column;
-    gap: 4px;
-    padding: 16px 10px 15px 0;
+  .horizon-ledger {
+    margin-top: 56px;
+    gap: 10px 14px;
   }
-  .figures div + div {
-    padding-left: 14px;
+  .horizon-track {
+    flex: 1 1 100%;
   }
-  .figures b {
-    font-size: 30px;
+  .horizon-items {
+    font-size: 9.5px;
+    gap: 6px 12px;
   }
-  .figures span {
-    font-size: 8.5px;
-    letter-spacing: .1em;
+  .horizon-sep {
+    display: none;
   }
   .home-hero .display {
     font-size: clamp(44px, 12vw, 62px);
