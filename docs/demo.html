@@ -37,7 +37,7 @@
         <p class="eyebrow">Live demo · compiled MoonBit engine</p>
         <h1 class="display">Watch one dot <em>learn.</em></h1>
       </div>
-      <p class="lede">Every readout below is computed by <code>docs/engine/moonrl.js</code>, built from <code>src/examples/browser</code>. Step a policy, sample the replay buffer and watch the episode return settle.</p>
+      <p class="lede">Runs live in your browser via MoonBit compiled to JavaScript. Step a policy, sample the replay buffer and watch the episode return settle.</p>
     </section>
 
     <div class="demo-tabs" role="tablist" aria-label="Demo environment">
@@ -57,12 +57,17 @@
             <g id="scene-ppo">
               <line class="grid-line" x1="64" y1="308" x2="576" y2="308"/>
               <g class="stage-stroke" opacity=".32">
-                <path d="M64 301 V315 M128 303 V313 M192 303 V313 M256 303 V313 M320 299 V317 M384 303 V313 M448 303 V313 M512 303 V313 M576 301 V315"/>
+                <path d="M64 300 V316 M128 303 V313 M192 301 V315 M256 303 V313 M320 298 V318 M384 303 V313 M448 301 V315 M512 303 V313 M576 300 V316"/>
+              </g>
+              <g class="stage-stroke" opacity=".18">
+                <path d="M96 305 V311 M160 305 V311 M224 305 V311 M288 305 V311 M352 305 V311 M416 305 V311 M480 305 V311 M544 305 V311"/>
               </g>
               <text class="stage-tag" x="64" y="332">-2.4</text>
+              <text class="stage-tag" x="192" y="332" text-anchor="middle">-1.2</text>
               <text class="stage-tag" x="320" y="332" text-anchor="middle">0</text>
+              <text class="stage-tag" x="448" y="332" text-anchor="middle">+1.2</text>
               <text class="stage-tag" x="576" y="332" text-anchor="end">+2.4</text>
-              <text class="stage-tag" x="64" y="34">x · pole angle θ · cart velocity ẋ</text>
+              <text class="stage-tag" x="64" y="34">x · pole angle θ · cart velocity v = dx/dt</text>
               <polyline id="ppo-trail" fill="none" stroke="var(--accent)" stroke-opacity=".3" stroke-width="1.2" points=""/>
               <line id="ppo-plumb" x1="320" y1="274" x2="320" y2="104" stroke="var(--faint)" stroke-width="1" stroke-dasharray="3 4" opacity=".65"/>
               <path id="ppo-arc" fill="none" stroke="var(--accent)" stroke-width="1.4" opacity=".8" d=""/>
@@ -94,7 +99,7 @@
           </svg>
           <div class="stage-foot">
             <span id="stage-foot-left">CartPole-v1 style physics · linear actor + critic</span>
-            <span id="stage-foot-right">angle arc θ · velocity vector ẋ</span>
+            <span id="stage-foot-right">angle arc θ · velocity vector v = dx/dt</span>
           </div>
         </div>
         <div class="demo-controls">
@@ -119,13 +124,27 @@
         </div>
         <div class="curve-box">
           <div class="cap"><span>Episode return</span><span id="curve-last">no episodes yet</span></div>
-          <svg id="curve-svg" viewBox="0 0 420 150" role="img" aria-label="Episode return curve">
+          <svg id="curve-svg" viewBox="0 0 420 156" role="img" aria-label="Episode return curve">
+            <defs>
+              <linearGradient id="curve-grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
             <g stroke="var(--line)" stroke-width="1">
-              <path d="M0 24H420M0 74H420M0 124H420"/>
+              <path d="M36 18H412M36 71H412M36 124H412"/>
             </g>
+            <g id="curve-y-ticks">
+              <text id="curve-y-max" class="stage-tag plot-tick" x="30" y="21" text-anchor="end"></text>
+              <text id="curve-y-mid" class="stage-tag plot-tick" x="30" y="74" text-anchor="end"></text>
+              <text id="curve-y-min" class="stage-tag plot-tick" x="30" y="127" text-anchor="end"></text>
+            </g>
+            <g id="curve-x-ticks"></g>
+            <path id="curve-area" fill="url(#curve-grad)" d=""/>
             <path id="curve-path" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" d=""/>
-            <circle id="curve-dot" cx="0" cy="0" r="3.4" fill="var(--accent)" opacity="0"/>
-            <text id="curve-empty" class="stage-tag" x="8" y="140">finish an episode to plot its return</text>
+            <g id="curve-dots"></g>
+            <circle id="curve-dot" cx="0" cy="0" r="3.8" fill="var(--accent)" opacity="0"/>
+            <text id="curve-empty" class="stage-tag" x="36" y="144">finish an episode to plot its return</text>
           </svg>
         </div>
         <div class="samples">
@@ -220,10 +239,10 @@ function buildDqnGrid() {
 
         const qtxt = document.createElementNS(ns, "text");
         qtxt.setAttribute("id", `dqn-q-${s}`);
-        qtxt.setAttribute("x", GRID_X + (x + 1) * CELL - 5);
-        qtxt.setAttribute("y", GRID_Y + (y + 1) * CELL - 5);
+        qtxt.setAttribute("x", GRID_X + (x + 1) * CELL - 4);
+        qtxt.setAttribute("y", GRID_Y + (y + 1) * CELL - 4);
         qtxt.setAttribute("text-anchor", "end");
-        qtxt.setAttribute("class", "stage-tag");
+        qtxt.setAttribute("class", "dqn-q-label");
         qtxt.setAttribute("opacity", "0");
         arrows.appendChild(qtxt);
       }
@@ -339,7 +358,7 @@ function renderPpo() {
   }
 
   $$("ppo-float").setAttribute("x", Math.max(110, Math.min(530, pivotX)).toFixed(2));
-  $$("ppo-float").textContent = `step ${p.ep_step} · return ${fmtSigned(p.ep_return, 2)} · ẋ ${fmtSigned(xDot, 2)}`;
+  $$("ppo-float").textContent = `step ${p.ep_step} · return ${fmtSigned(p.ep_return, 2)} · v ${fmtSigned(xDot, 2)}`;
   state.ppoTrail.push([tipX, tipY]);
   if (state.ppoTrail.length > 56) state.ppoTrail.shift();
   $$("ppo-trail").setAttribute(
@@ -367,7 +386,7 @@ function renderDqn() {
       if (cell && qMax.length > s) {
         const v = Number(qMax[s]);
         const norm = span > 0.0001 ? Math.max(0, Math.min(1, (v - minQ) / span)) : 0;
-        const opacity = Math.abs(v) < 0.0001 ? 0 : (0.06 + norm * 0.28);
+        const opacity = Math.abs(v) < 0.0001 ? 0 : (0.05 + norm * 0.24);
         cell.setAttribute("fill-opacity", opacity.toFixed(3));
       }
       if (x === GRID - 1 && y === GRID - 1) continue;
@@ -377,7 +396,7 @@ function renderDqn() {
       if (arrow) {
         if (best >= 0 && best <= 3) {
           const ax = cx(x);
-          const ay = cy(y) - 3;
+          const ay = cy(y) - 6;
           let pathD = "";
           if (best === 0) {
             pathD = `M ${ax} ${ay + 7} L ${ax} ${ay - 7} M ${ax - 4} ${ay - 3} L ${ax} ${ay - 7} L ${ax + 4} ${ay - 3}`;
@@ -399,7 +418,7 @@ function renderDqn() {
         const v = Number(qMax[s]);
         if (Math.abs(v) > 0.0005) {
           qtxt.textContent = v.toFixed(1);
-          qtxt.setAttribute("opacity", "0.72");
+          qtxt.setAttribute("opacity", "0.92");
         } else {
           qtxt.setAttribute("opacity", "0");
         }
@@ -425,42 +444,102 @@ function renderDqn() {
 }
 
 function renderCurve(curve) {
+  const ns = "http://www.w3.org/2000/svg";
+  const area = $$("curve-area");
   const path = $$("curve-path");
+  const dots = $$("curve-dots");
   const dot = $$("curve-dot");
+  const yMax = $$("curve-y-max");
+  const yMid = $$("curve-y-mid");
+  const yMin = $$("curve-y-min");
+  const xTicks = $$("curve-x-ticks");
   const empty = $$("curve-empty");
   const last = $$("curve-last");
   if (!curve || curve.length === 0) {
+    area.setAttribute("d", "");
     path.setAttribute("d", "");
+    dots.innerHTML = "";
     dot.setAttribute("opacity", "0");
+    yMax.textContent = "";
+    yMid.textContent = "";
+    yMin.textContent = "";
+    xTicks.innerHTML = "";
     empty.setAttribute("opacity", "1");
     last.textContent = "no episodes yet";
     return;
   }
   empty.setAttribute("opacity", "0");
   const shown = curve.slice(-40);
+  const endEp = curve.length;
+  const startEp = Math.max(1, endEp - shown.length + 1);
   let min = Math.min(...shown);
   let max = Math.max(...shown);
   if (max - min < 0.001) {
     max += 1;
     min -= 1;
   }
-  const padX = 8;
+  const mid = (min + max) / 2;
+  const x0 = 36;
+  const x1 = 412;
   const top = 18;
-  const bottom = 132;
-  const width = 420 - padX * 2;
+  const bottom = 124;
+  const width = x1 - x0;
   let d = "";
   const pts = [];
   shown.forEach((v, i) => {
-    const px = padX + (shown.length === 1 ? width / 2 : (i / (shown.length - 1)) * width);
+    const px = x0 + (shown.length === 1 ? width / 2 : (i / (shown.length - 1)) * width);
     const py = bottom - ((v - min) / (max - min)) * (bottom - top);
     pts.push([px, py]);
     d += (i === 0 ? "M" : "L") + px.toFixed(1) + " " + py.toFixed(1);
   });
   path.setAttribute("d", d);
+  if (pts.length > 1) {
+    const first = pts[0];
+    const lastPt = pts[pts.length - 1];
+    area.setAttribute("d", `${d} L${lastPt[0].toFixed(1)} ${bottom} L${first[0].toFixed(1)} ${bottom} Z`);
+  } else {
+    area.setAttribute("d", "");
+  }
+  dots.innerHTML = "";
+  pts.slice(0, -1).forEach(([px, py]) => {
+    const c = document.createElementNS(ns, "circle");
+    c.setAttribute("cx", px.toFixed(1));
+    c.setAttribute("cy", py.toFixed(1));
+    c.setAttribute("r", "1.9");
+    c.setAttribute("fill", "var(--bg)");
+    c.setAttribute("stroke", "var(--accent)");
+    c.setAttribute("stroke-width", "1.1");
+    dots.appendChild(c);
+  });
   const end = pts[pts.length - 1];
   dot.setAttribute("cx", end[0].toFixed(1));
   dot.setAttribute("cy", end[1].toFixed(1));
   dot.setAttribute("opacity", "1");
+
+  const fmtTick = (val) => Number(val).toFixed(Math.abs(val) >= 10 ? 0 : 1);
+  yMax.textContent = fmtTick(max);
+  yMid.textContent = fmtTick(mid);
+  yMin.textContent = fmtTick(min);
+
+  xTicks.innerHTML = "";
+  const addXTick = (px, label, anchor) => {
+    const t = document.createElementNS(ns, "text");
+    t.setAttribute("x", px.toFixed(1));
+    t.setAttribute("y", "144");
+    t.setAttribute("text-anchor", anchor);
+    t.setAttribute("class", "stage-tag plot-tick");
+    t.textContent = label;
+    xTicks.appendChild(t);
+  };
+  if (shown.length === 1) {
+    addXTick((x0 + x1) / 2, `ep ${endEp}`, "middle");
+  } else {
+    addXTick(x0, `ep ${startEp}`, "start");
+    if (shown.length >= 4) {
+      addXTick((x0 + x1) / 2, `ep ${Math.round((startEp + endEp) / 2)}`, "middle");
+    }
+    addXTick(x1, `ep ${endEp}`, "end");
+  }
   last.textContent = `last ${fmtSigned(shown[shown.length - 1], 2)} · ${curve.length} ep`;
 }
 
@@ -527,7 +606,7 @@ function renderAll() {
     ? "CartPole physics · linear actor + critic"
     : "gridworld · 5 × 5 · goal bottom-right";
   $$("stage-foot-right").textContent = isPpo
-    ? "angle arc θ · velocity vector ẋ"
+    ? "angle arc θ · velocity vector v = dx/dt"
     : "replay samples update the Q table";
   $$("demo-note").textContent = isPpo
     ? "PPO selects a greedy action from a linear actor and pushes each transition into both a uniform and a prioritised replay buffer. The engine returns JSON; this page only draws it."
@@ -548,19 +627,19 @@ async function boot() {
   try {
     engine = await import("./engine/moonrl.js");
   } catch (err) {
-    setEngineStatus("engine not built — run the Docs workflow", true);
+    setEngineStatus("static preview (compile browser bundle for live execution)", true);
     ["btn-step", "btn-run", "btn-reset", "btn-sample"].forEach((id) => {
       $(id).disabled = true;
     });
     document.querySelector(".demo-note").textContent =
-      "The compiled engine is generated by the Docs workflow into docs/engine/moonrl.js. It is not checked into the repository.";
+      "Static preview — compile the browser bundle to enable live stepping and replay sampling.";
     return;
   }
   if (!engine || typeof engine.moonrl_boot !== "function") {
     setEngineStatus("engine exports missing", true);
     return;
   }
-  setEngineStatus("engine ready · compiled from src/examples/browser");
+  setEngineStatus("live · MoonBit JS runtime");
   buildDqnGrid();
   const initial = JSON.parse(engine.moonrl_boot());
   state.ppo = initial.ppo;

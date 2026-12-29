@@ -215,7 +215,7 @@ button {
 
 .site-nav a.is-external::after {
   content: "↗";
-  font-size: 9px;
+  font-size: 10px;
   margin-left: 3px;
   color: var(--faint);
 }
@@ -338,7 +338,7 @@ h1 em {
   align-items: baseline;
   gap: 12px 24px;
   font-family: "DM Mono", monospace;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .13em;
   text-transform: uppercase;
   color: var(--faint);
@@ -434,7 +434,7 @@ h1 em {
   display: block;
   margin-bottom: 28px;
   font-family: "DM Mono", monospace;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .14em;
   color: var(--soft);
 }
@@ -545,7 +545,7 @@ pre.output {
 }
 .code-figure figcaption {
   font-family: "DM Mono", monospace;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .13em;
   text-transform: uppercase;
   color: var(--faint);
@@ -627,7 +627,7 @@ pre + pre {
 .step-no {
   margin: 0 0 18px;
   font-family: "DM Mono", monospace;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .16em;
   color: var(--soft);
 }
@@ -853,7 +853,7 @@ pre + pre {
   padding: 16px 0;
   margin: 0 0 24px;
   font-family: "DM Mono", monospace;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--faint);
@@ -882,7 +882,7 @@ pre + pre {
   flex-wrap: wrap;
   margin-top: 8px;
   font-family: "DM Mono", monospace;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--faint);
@@ -890,9 +890,14 @@ pre + pre {
 
 .live-plot .stage-tag {
   font-family: "DM Mono", monospace;
-  font-size: 9px;
-  letter-spacing: .1em;
+  font-size: 10px;
+  letter-spacing: .06em;
   fill: var(--soft);
+}
+
+.live-plot .plot-tick {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
 }
 
 @media (max-width: 920px) {
@@ -1059,7 +1064,7 @@ pre + pre {
     flex: 1 1 100%;
   }
   .horizon-items {
-    font-size: 9.5px;
+    font-size: 10px;
     gap: 6px 12px;
   }
   .horizon-sep {

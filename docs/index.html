@@ -118,9 +118,9 @@
 
     <section class="home-live" aria-label="Live engine sample">
       <div class="live-copy">
-        <p class="eyebrow">Live · compiled from src/examples/browser</p>
+        <p class="eyebrow">Live · browser runtime</p>
         <h2>The curve is <em>real.</em></h2>
-        <p>This line is drawn by the MoonBit engine compiled from the library. It steps a PPO policy on CartPole while you read, and plots the return of each finished episode.</p>
+        <p>Runs live in your browser via MoonBit compiled to JavaScript. It steps a PPO policy on CartPole while you read, and plots the return of each finished episode.</p>
         <div class="live-readout" aria-live="off">
           <span>episode <b id="home-ep">—</b></span>
           <span>step <b id="home-step">—</b></span>
@@ -131,14 +131,28 @@
       </div>
       <figure class="live-plot" style="margin:0">
         <svg id="home-live-svg" viewBox="0 0 560 240" role="img" aria-label="Live episode return curve from the compiled engine">
+          <defs>
+            <linearGradient id="home-live-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
           <g stroke="var(--line)" stroke-width="1">
-            <path d="M0 24H560M0 80H560M0 136H560M0 192H560M0 222H560"/>
+            <path d="M44 22H548M44 107H548M44 192H548"/>
           </g>
+          <g id="home-y-ticks">
+            <text id="home-y-max" class="stage-tag plot-tick" x="38" y="25" text-anchor="end"></text>
+            <text id="home-y-mid" class="stage-tag plot-tick" x="38" y="110" text-anchor="end"></text>
+            <text id="home-y-min" class="stage-tag plot-tick" x="38" y="195" text-anchor="end"></text>
+          </g>
+          <g id="home-x-ticks"></g>
+          <path id="home-live-area" fill="url(#home-live-grad)" d=""/>
           <path id="home-live-path" fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d=""/>
-          <circle id="home-live-dot" cx="0" cy="0" r="4" fill="var(--accent)" opacity="0"/>
-          <text id="home-live-empty" class="stage-tag" x="8" y="236">waiting for the first episode</text>
+          <g id="home-live-dots"></g>
+          <circle id="home-live-dot" cx="0" cy="0" r="4.2" fill="var(--accent)" opacity="0"/>
+          <text id="home-live-empty" class="stage-tag" x="44" y="232">waiting for the first episode</text>
         </svg>
-        <figcaption><span>Episode return · PPO · CartPole</span><span id="home-live-status">loading engine…</span></figcaption>
+        <figcaption><span>Episode return · PPO · CartPole</span><span id="home-live-status">loading runtime…</span></figcaption>
       </figure>
     </section>
 
@@ -188,40 +202,106 @@
     const n = Number(v);
     return (n >= 0 ? "+" : "") + n.toFixed(digits);
   };
+  const ns = "http://www.w3.org/2000/svg";
   const empty = byId("home-live-empty");
+  const area = byId("home-live-area");
   const path = byId("home-live-path");
+  const dots = byId("home-live-dots");
   const dot = byId("home-live-dot");
+  const yMax = byId("home-y-max");
+  const yMid = byId("home-y-mid");
+  const yMin = byId("home-y-min");
+  const xTicks = byId("home-x-ticks");
   const status = byId("home-live-status");
 
-  function drawCurve(curve) {
+  function fmtTick(v) {
+    return Number(v).toFixed(Math.abs(v) >= 10 ? 0 : 1);
+  }
+
+  function drawCurve(curve, totalEpisodes) {
     if (!curve || curve.length === 0) {
+      area.setAttribute("d", "");
       path.setAttribute("d", "");
+      dots.innerHTML = "";
       dot.setAttribute("opacity", "0");
+      yMax.textContent = "";
+      yMid.textContent = "";
+      yMin.textContent = "";
+      xTicks.innerHTML = "";
       empty.setAttribute("opacity", "1");
       return;
     }
     empty.setAttribute("opacity", "0");
-    const shown = curve.slice(-36);
+    const windowSize = 36;
+    const shown = curve.slice(-windowSize);
+    const total = Number.isFinite(totalEpisodes) && totalEpisodes >= curve.length ? totalEpisodes : curve.length;
+    const endEp = total;
+    const startEp = Math.max(1, endEp - shown.length + 1);
     let min = Math.min(...shown);
     let max = Math.max(...shown);
     if (max - min < 0.001) {
       max += 1;
       min -= 1;
     }
-    const x0 = 8;
-    const x1 = 552;
+    const mid = (min + max) / 2;
+    const x0 = 44;
+    const x1 = 548;
     const y0 = 22;
-    const y1 = 196;
+    const y1 = 192;
     const pts = shown.map((value, index) => {
       const px = shown.length === 1 ? (x0 + x1) / 2 : x0 + (index / (shown.length - 1)) * (x1 - x0);
       const py = y1 - ((value - min) / (max - min)) * (y1 - y0);
       return [px, py];
     });
-    path.setAttribute("d", pts.map(([x, y], i) => (i === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1)).join(" "));
+    const lineD = pts.map(([x, y], i) => (i === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1)).join(" ");
+    path.setAttribute("d", lineD);
+    if (pts.length > 1) {
+      const first = pts[0];
+      const lastPt = pts[pts.length - 1];
+      area.setAttribute("d", `${lineD} L${lastPt[0].toFixed(1)} ${y1} L${first[0].toFixed(1)} ${y1} Z`);
+    } else {
+      area.setAttribute("d", "");
+    }
+    dots.innerHTML = "";
+    pts.slice(0, -1).forEach(([px, py]) => {
+      const c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", px.toFixed(1));
+      c.setAttribute("cy", py.toFixed(1));
+      c.setAttribute("r", "2.1");
+      c.setAttribute("fill", "var(--bg)");
+      c.setAttribute("stroke", "var(--accent)");
+      c.setAttribute("stroke-width", "1.2");
+      dots.appendChild(c);
+    });
     const end = pts[pts.length - 1];
     dot.setAttribute("cx", end[0].toFixed(1));
     dot.setAttribute("cy", end[1].toFixed(1));
     dot.setAttribute("opacity", "1");
+
+    yMax.textContent = fmtTick(max);
+    yMid.textContent = fmtTick(mid);
+    yMin.textContent = fmtTick(min);
+
+    xTicks.innerHTML = "";
+    const addXTick = (px, label, anchor) => {
+      const t = document.createElementNS(ns, "text");
+      t.setAttribute("x", px.toFixed(1));
+      t.setAttribute("y", "212");
+      t.setAttribute("text-anchor", anchor);
+      t.setAttribute("class", "stage-tag plot-tick");
+      t.textContent = label;
+      xTicks.appendChild(t);
+    };
+    if (shown.length === 1) {
+      addXTick((x0 + x1) / 2, `ep ${endEp}`, "middle");
+    } else {
+      addXTick(x0, `ep ${startEp}`, "start");
+      if (shown.length >= 4) {
+        const midEp = Math.round((startEp + endEp) / 2);
+        addXTick((x0 + x1) / 2, `ep ${midEp}`, "middle");
+      }
+      addXTick(x1, `ep ${endEp}`, "end");
+    }
   }
 
   function render(ppo) {
@@ -230,7 +310,7 @@
     byId("home-return").textContent = fmtSigned(ppo.ep_return);
     byId("home-action").textContent = ppo.action === 1 ? "right" : "left";
     status.textContent = "live · step " + ppo.total_steps;
-    drawCurve(ppo.curve);
+    drawCurve(ppo.curve, ppo.curve ? ppo.curve.length : 0);
   }
 
   import("./engine/moonrl.js").then((engine) => {
@@ -257,8 +337,8 @@
       }
     }, 900);
   }).catch(() => {
-    empty.textContent = "engine builds in the docs workflow";
-    status.textContent = "engine not built";
+    empty.textContent = "static preview (compile browser bundle for live execution)";
+    status.textContent = "static preview";
   });
 })();
 </script>

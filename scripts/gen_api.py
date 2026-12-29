@@ -350,7 +350,7 @@ def build() -> str:
   <main id="main">
     <section class="api-head">
       <div>
-        <p class="eyebrow">Reference · generated from pkg.generated.mbti and source docs</p>
+        <p class="eyebrow">Complete public surface across all {len(packages)} packages</p>
         <h1 class="display">API <em>reference.</em></h1>
       </div>
       <p class="api-meta">{len(packages)} packages · {entry_count} public entries<br>Targets: wasm, wasm-gc, js, native.</p>

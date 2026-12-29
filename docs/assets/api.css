@@ -79,7 +79,7 @@
 
 .api-pkg-head span {
   font-family: "DM Mono", monospace;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--faint);
@@ -98,7 +98,7 @@
   padding-top: 16px;
   border-top: 1px solid var(--line);
   font-family: "DM Mono", monospace;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .15em;
   text-transform: uppercase;
   color: var(--faint);
@@ -134,8 +134,8 @@
 
 .sym-kind {
   font-family: "DM Mono", monospace;
-  font-size: 9px;
-  letter-spacing: .12em;
+  font-size: 10px;
+  letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--accent-ink);
   border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);

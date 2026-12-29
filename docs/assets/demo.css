@@ -47,7 +47,7 @@
 .demo-meta {
   margin-left: auto;
   font-family: "DM Mono", monospace;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .11em;
   text-transform: uppercase;
   color: var(--faint);
@@ -83,8 +83,8 @@
   padding-top: 10px;
   border-top: 1px solid var(--line);
   font-family: "DM Mono", monospace;
-  font-size: 9px;
-  letter-spacing: .11em;
+  font-size: 10px;
+  letter-spacing: .09em;
   text-transform: uppercase;
   color: var(--faint);
 }
@@ -103,7 +103,7 @@
   gap: 8px 18px;
   margin-bottom: 12px;
   font-family: "DM Mono", monospace;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--faint);
@@ -121,9 +121,23 @@
 
 .stage-tag {
   font-family: "DM Mono", monospace;
-  font-size: 9px;
-  letter-spacing: .08em;
+  font-size: 10px;
+  letter-spacing: .06em;
   fill: var(--soft);
+}
+
+.plot-tick {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+}
+
+.dqn-q-label {
+  font-family: "DM Mono", monospace;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: .01em;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink-strong);
 }
 
 .stage-accent {
@@ -227,8 +241,8 @@
 .readout span {
   display: block;
   font-family: "DM Mono", monospace;
-  font-size: 9px;
-  letter-spacing: .14em;
+  font-size: 10px;
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--faint);
   margin-bottom: 4px;
@@ -256,7 +270,7 @@
   gap: 12px;
   margin-bottom: 10px;
   font-family: "DM Mono", monospace;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--faint);
@@ -280,7 +294,7 @@
   gap: 12px;
   margin-bottom: 8px;
   font-family: "DM Mono", monospace;
-  font-size: 9.5px;
+  font-size: 10px;
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--faint);
