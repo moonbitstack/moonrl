@@ -186,15 +186,35 @@ pub(all) struct PpoConfig {
 
 ///|
 pub fn PpoConfig::preset() -> PpoConfig {
-  { gamma: 0.99, gae_lambda: 0.95, clip_eps: 0.2, vf_clip_eps: 0.2, ent_coef: 0.01, vf_coef: 0.5, target_kl: 0.02, lr: 3.0e-4 }
+  {
+    gamma: 0.99,
+    gae_lambda: 0.95,
+    clip_eps: 0.2,
+    vf_clip_eps: 0.2,
+    ent_coef: 0.01,
+    vf_coef: 0.5,
+    target_kl: 0.02,
+    lr: 3.0e-4,
+  }
 }
 
 ///|
 pub fn PpoConfig::validate(self : PpoConfig) -> Unit raise @jax_spec.Refused {
-  if self.gamma < 0.0 || self.gamma > 1.0 || self.gae_lambda < 0.0 || self.gae_lambda > 1.0 {
-    raise @jax_spec.InvalidArgument("PpoConfig.gamma/gae_lambda must lie in [0, 1]")
+  if self.gamma < 0.0 ||
+    self.gamma > 1.0 ||
+    self.gae_lambda < 0.0 ||
+    self.gae_lambda > 1.0 {
+    raise @jax_spec.InvalidArgument(
+      "PpoConfig.gamma/gae_lambda must lie in [0, 1]",
+    )
   }
-  if self.clip_eps <= 0.0 || self.clip_eps >= 1.0 || self.vf_clip_eps <= 0.0 || self.ent_coef < 0.0 || self.vf_coef < 0.0 || self.target_kl <= 0.0 || self.lr <= 0.0 {
+  if self.clip_eps <= 0.0 ||
+    self.clip_eps >= 1.0 ||
+    self.vf_clip_eps <= 0.0 ||
+    self.ent_coef < 0.0 ||
+    self.vf_coef < 0.0 ||
+    self.target_kl <= 0.0 ||
+    self.lr <= 0.0 {
     raise @jax_spec.InvalidArgument("PpoConfig parameters out of range")
   }
 }
@@ -210,7 +230,11 @@ pub fn PpoConfig::merge(
     gamma: m.pick("gamma", base.gamma, Some(overlay.gamma)),
     gae_lambda: m.pick("gae_lambda", base.gae_lambda, Some(overlay.gae_lambda)),
     clip_eps: m.pick("clip_eps", base.clip_eps, Some(overlay.clip_eps)),
-    vf_clip_eps: m.pick("vf_clip_eps", base.vf_clip_eps, Some(overlay.vf_clip_eps)),
+    vf_clip_eps: m.pick(
+      "vf_clip_eps",
+      base.vf_clip_eps,
+      Some(overlay.vf_clip_eps),
+    ),
     ent_coef: m.pick("ent_coef", base.ent_coef, Some(overlay.ent_coef)),
     vf_coef: m.pick("vf_coef", base.vf_coef, Some(overlay.vf_coef)),
     target_kl: m.pick("target_kl", base.target_kl, Some(overlay.target_kl)),
@@ -234,12 +258,25 @@ pub(all) struct SacConfig {
 
 ///|
 pub fn SacConfig::preset() -> SacConfig {
-  { gamma: 0.99, tau: 0.005, alpha: 0.2, target_entropy: -1.0, lr: 3.0e-4, capacity: 10000 }
+  {
+    gamma: 0.99,
+    tau: 0.005,
+    alpha: 0.2,
+    target_entropy: -1.0,
+    lr: 3.0e-4,
+    capacity: 10000,
+  }
 }
 
 ///|
 pub fn SacConfig::validate(self : SacConfig) -> Unit raise @jax_spec.Refused {
-  if self.gamma < 0.0 || self.gamma > 1.0 || self.tau <= 0.0 || self.tau > 1.0 || self.alpha < 0.0 || self.lr <= 0.0 || self.capacity < 1 {
+  if self.gamma < 0.0 ||
+    self.gamma > 1.0 ||
+    self.tau <= 0.0 ||
+    self.tau > 1.0 ||
+    self.alpha < 0.0 ||
+    self.lr <= 0.0 ||
+    self.capacity < 1 {
     raise @jax_spec.InvalidArgument("SacConfig parameters out of range")
   }
 }
@@ -255,7 +292,11 @@ pub fn SacConfig::merge(
     gamma: m.pick("gamma", base.gamma, Some(overlay.gamma)),
     tau: m.pick("tau", base.tau, Some(overlay.tau)),
     alpha: m.pick("alpha", base.alpha, Some(overlay.alpha)),
-    target_entropy: m.pick("target_entropy", base.target_entropy, Some(overlay.target_entropy)),
+    target_entropy: m.pick(
+      "target_entropy",
+      base.target_entropy,
+      Some(overlay.target_entropy),
+    ),
     lr: m.pick("lr", base.lr, Some(overlay.lr)),
     capacity: m.pick("capacity", base.capacity, Some(overlay.capacity)),
   }
@@ -277,12 +318,24 @@ pub(all) struct GrpoConfig {
 
 ///|
 pub fn GrpoConfig::preset() -> GrpoConfig {
-  { group_size: 8, clip_low: 0.2, clip_high: 0.28, kl_beta: 0.04, lr: 1.0e-5, drop_zero_var: true }
+  {
+    group_size: 8,
+    clip_low: 0.2,
+    clip_high: 0.28,
+    kl_beta: 0.04,
+    lr: 1.0e-5,
+    drop_zero_var: true,
+  }
 }
 
 ///|
 pub fn GrpoConfig::validate(self : GrpoConfig) -> Unit raise @jax_spec.Refused {
-  if self.group_size < 2 || self.clip_low <= 0.0 || self.clip_low >= 1.0 || self.clip_high <= 0.0 || self.kl_beta < 0.0 || self.lr <= 0.0 {
+  if self.group_size < 2 ||
+    self.clip_low <= 0.0 ||
+    self.clip_low >= 1.0 ||
+    self.clip_high <= 0.0 ||
+    self.kl_beta < 0.0 ||
+    self.lr <= 0.0 {
     raise @jax_spec.InvalidArgument("GrpoConfig parameters out of range")
   }
 }
@@ -300,7 +353,11 @@ pub fn GrpoConfig::merge(
     clip_high: m.pick("clip_high", base.clip_high, Some(overlay.clip_high)),
     kl_beta: m.pick("kl_beta", base.kl_beta, Some(overlay.kl_beta)),
     lr: m.pick("lr", base.lr, Some(overlay.lr)),
-    drop_zero_var: m.pick("drop_zero_var", base.drop_zero_var, Some(overlay.drop_zero_var)),
+    drop_zero_var: m.pick(
+      "drop_zero_var",
+      base.drop_zero_var,
+      Some(overlay.drop_zero_var),
+    ),
   }
   out.validate()
   out
@@ -321,12 +378,31 @@ pub(all) struct DreamerConfig {
 
 ///|
 pub fn DreamerConfig::preset() -> DreamerConfig {
-  { gamma: 0.997, gae_lambda: 0.95, horizon: 15, unimix: 0.01, free_nats: 1.0, n_bins: 255, lr: 1.0e-4 }
+  {
+    gamma: 0.997,
+    gae_lambda: 0.95,
+    horizon: 15,
+    unimix: 0.01,
+    free_nats: 1.0,
+    n_bins: 255,
+    lr: 1.0e-4,
+  }
 }
 
 ///|
-pub fn DreamerConfig::validate(self : DreamerConfig) -> Unit raise @jax_spec.Refused {
-  if self.gamma < 0.0 || self.gamma > 1.0 || self.gae_lambda < 0.0 || self.gae_lambda > 1.0 || self.horizon < 1 || self.n_bins < 3 || self.unimix < 0.0 || self.unimix >= 1.0 || self.free_nats < 0.0 || self.lr <= 0.0 {
+pub fn DreamerConfig::validate(
+  self : DreamerConfig,
+) -> Unit raise @jax_spec.Refused {
+  if self.gamma < 0.0 ||
+    self.gamma > 1.0 ||
+    self.gae_lambda < 0.0 ||
+    self.gae_lambda > 1.0 ||
+    self.horizon < 1 ||
+    self.n_bins < 3 ||
+    self.unimix < 0.0 ||
+    self.unimix >= 1.0 ||
+    self.free_nats < 0.0 ||
+    self.lr <= 0.0 {
     raise @jax_spec.InvalidArgument("DreamerConfig parameters out of range")
   }
 }

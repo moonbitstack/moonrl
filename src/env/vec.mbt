@@ -290,11 +290,15 @@ pub fn[E] AsyncVectorEnv::new(
   let rng = @moonrand.seeded(seed_bytes(seed))
   let lane_seeds : Array[UInt64] = []
   for i = 0; i < n; i = i + 1 {
-    let raw = (@moonrand.random(rng) * 1.0e12).to_int64().reinterpret_as_uint64()
+    let raw = (@moonrand.random(rng) * 1.0e12)
+      .to_int64()
+      .reinterpret_as_uint64()
     lane_seeds.push(seed ^ raw ^ (i.to_uint64() * 0x9E3779B97F4A7C15UL))
   }
   {
-    envs, obs_dim, lane_seeds,
+    envs,
+    obs_dim,
+    lane_seeds,
     buf_obs: [Array::make(n * obs_dim, 0.0), Array::make(n * obs_dim, 0.0)],
     buf_rew: [Array::make(n, 0.0), Array::make(n, 0.0)],
     buf_term: [Array::make(n, false), Array::make(n, false)],
@@ -305,18 +309,34 @@ pub fn[E] AsyncVectorEnv::new(
 }
 
 ///|
-pub fn[E] AsyncVectorEnv::num_envs(self : AsyncVectorEnv[E]) -> Int32 { self.envs.length() }
-
-///|
-pub fn[E] AsyncVectorEnv::active_buffer(self : AsyncVectorEnv[E]) -> Int32 { self.active }
-
-///|
-pub fn[E] AsyncVectorEnv::seed_of(self : AsyncVectorEnv[E], idx : Int32) -> UInt64 {
-  if idx < 0 || idx >= self.lane_seeds.length() { 0UL } else { self.lane_seeds[idx] }
+pub fn[E] AsyncVectorEnv::num_envs(self : AsyncVectorEnv[E]) -> Int32 {
+  self.envs.length()
 }
 
 ///|
-fn[E] AsyncVectorEnv::write_lane(self : AsyncVectorEnv[E], slot : Int32, idx : Int32, obs : Array[Double]) -> Unit {
+pub fn[E] AsyncVectorEnv::active_buffer(self : AsyncVectorEnv[E]) -> Int32 {
+  self.active
+}
+
+///|
+pub fn[E] AsyncVectorEnv::seed_of(
+  self : AsyncVectorEnv[E],
+  idx : Int32,
+) -> UInt64 {
+  if idx < 0 || idx >= self.lane_seeds.length() {
+    0UL
+  } else {
+    self.lane_seeds[idx]
+  }
+}
+
+///|
+fn[E] AsyncVectorEnv::write_lane(
+  self : AsyncVectorEnv[E],
+  slot : Int32,
+  idx : Int32,
+  obs : Array[Double],
+) -> Unit {
   let base = idx * self.obs_dim
   for j = 0; j < self.obs_dim && j < obs.length(); j = j + 1 {
     self.buf_obs[slot][base + j] = obs[j]
@@ -324,7 +344,9 @@ fn[E] AsyncVectorEnv::write_lane(self : AsyncVectorEnv[E], slot : Int32, idx : I
 }
 
 ///|
-pub fn[E : Env] AsyncVectorEnv::reset_tensor(self : AsyncVectorEnv[E]) -> @jax_spec.Tensor raise @jax_spec.Refused {
+pub fn[E : Env] AsyncVectorEnv::reset_tensor(
+  self : AsyncVectorEnv[E],
+) -> @jax_spec.Tensor raise @jax_spec.Refused {
   let next = 1 - self.active
   for i = 0; i < self.envs.length(); i = i + 1 {
     self.write_lane(next, i, Env::reset(self.envs[i]))
@@ -334,7 +356,10 @@ pub fn[E : Env] AsyncVectorEnv::reset_tensor(self : AsyncVectorEnv[E]) -> @jax_s
     self.final_obs_buf[i] = None
   }
   self.active = next
-  @jax_spec.Tensor::from_array(self.buf_obs[next], shape=[self.envs.length(), self.obs_dim])
+  @jax_spec.Tensor::from_array(self.buf_obs[next], shape=[
+    self.envs.length(),
+    self.obs_dim,
+  ])
 }
 
 ///|
@@ -360,8 +385,16 @@ pub fn[E : Env] AsyncVectorEnv::step_tensor(
     }
   }
   self.active = next
-  let obs_t = @jax_spec.Tensor::from_array(self.buf_obs[next], shape=[self.envs.length(), self.obs_dim])
-  (obs_t, self.buf_rew[next].copy(), self.buf_term[next].copy(), self.buf_trunc[next].copy())
+  let obs_t = @jax_spec.Tensor::from_array(self.buf_obs[next], shape=[
+    self.envs.length(),
+    self.obs_dim,
+  ])
+  (
+    obs_t,
+    self.buf_rew[next].copy(),
+    self.buf_term[next].copy(),
+    self.buf_trunc[next].copy(),
+  )
 }
 
 ///|
@@ -373,11 +406,20 @@ pub fn[E : Env] AsyncVectorEnv::step_acts_tensor(
     raise @jax_spec.ShapeMismatch("AsyncVectorEnv action count mismatch")
   }
   let disc : Array[Int32] = []
-  for a in actions { disc.push(act_to_disc(a)) }
+  for a in actions {
+    disc.push(act_to_disc(a))
+  }
   self.step_tensor(disc[:])
 }
 
 ///|
-pub fn[E] AsyncVectorEnv::final_obs_at(self : AsyncVectorEnv[E], idx : Int32) -> Array[Double]? {
-  if idx < 0 || idx >= self.final_obs_buf.length() { None } else { self.final_obs_buf[idx] }
+pub fn[E] AsyncVectorEnv::final_obs_at(
+  self : AsyncVectorEnv[E],
+  idx : Int32,
+) -> Array[Double]? {
+  if idx < 0 || idx >= self.final_obs_buf.length() {
+    None
+  } else {
+    self.final_obs_buf[idx]
+  }
 }
