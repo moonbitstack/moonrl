@@ -1,11 +1,11 @@
 import {
+  "moonbitlang/core/math",
   "moonbitstack/moondl/auto" @dl_auto,
   "moonbitstack/moondl/module" @dl_mod,
   "moonbitstack/moondl/nn" @dl_nn,
   "moonbitstack/moonjax/spec" @jax_spec,
   "moonbitstack/moonopt/bo",
   "moonbitstack/moonopt/spec" @opt_spec,
-  "moonbitstack/moonopt/swarm",
   "moonbitstack/moonrand",
   "moonbitstack/moonrl/env",
   "moonbitstack/moonstat/metrics" @stat_metrics,

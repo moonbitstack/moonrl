@@ -34,11 +34,15 @@ pub fn ppg_aux_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, beta
 
 pub fn ppo_clipped_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, clip_eps? : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn ppo_full_loss(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], clip_eps? : Double, vf_clip_eps? : Double, ent_coef? : Double, vf_coef? : Double, target_kl? : Double) -> (Double, Double, Bool) raise @spec.Refused
+
 pub fn qr_huber_loss(ArrayView[Double], ArrayView[Double], kappa? : Double) -> Double
 
 pub fn rloo_advantages(ArrayView[Double]) -> Array[Double]
 
 pub fn rnd_intrinsic_reward(@spec.Tensor, @spec.Tensor) -> Double raise @spec.Refused
+
+pub fn trpo_step((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, (@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, max_kl? : Double, cg_iters? : Int32, backtrack_iters? : Int32, damping? : Double) -> (@spec.Tensor, Double, Bool) raise @spec.Refused
 
 pub fn value_iteration(Int32, Int32, (Int32, Int32) -> (Int32, Double, Bool), gamma? : Double, tol? : Double, max_iter? : Int32) -> (Array[Double], Array[Int32])
 
@@ -71,6 +75,14 @@ pub struct Collector[E, A] {
 pub fn[E : @env.Env, A : Agent] Collector::collect(Self[E, A], Int32, deterministic? : Bool) -> Array[@buffer.Transition]
 pub fn[E : @env.Env, A] Collector::new(E, A) -> Self[E, A]
 
+pub struct ContinuousPpo {
+  mean_head : @nn.Linear
+  log_std : @spec.Tensor
+  critic : @nn.Linear
+}
+pub fn ContinuousPpo::act_box(Self, Array[Double], noise~ : ArrayView[Double]) -> (Array[Double], Double, Double) raise @spec.Refused
+pub fn ContinuousPpo::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
 pub struct DdpgAgent {
   actor : @nn.Linear
   critic : @nn.Linear
@@ -91,6 +103,20 @@ pub struct DqnAgent {
 }
 pub fn DqnAgent::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub fn DqnAgent::td_loss(Self, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DreamerConfig {
+  gamma : Double
+  gae_lambda : Double
+  horizon : Int32
+  unimix : Double
+  free_nats : Double
+  n_bins : Int32
+  lr : Double
+}
+pub fn DreamerConfig::merge(Self, Self, wins? : @moonknob.Wins) -> Self raise @spec.Refused
+pub fn DreamerConfig::preset() -> Self
+pub fn DreamerConfig::validate(Self) -> Unit raise @spec.Refused
 
 pub struct DuelingDqn {
   val_head : @nn.Linear
@@ -128,6 +154,19 @@ pub fn GroupRelativePolicy::group_advantages(Self, Array[Double]) -> Array[Doubl
 pub fn GroupRelativePolicy::loss(Self, Array[Double], Array[Double], Array[Double], Array[Double]) -> Double raise @spec.Refused
 pub fn GroupRelativePolicy::new(clip_eps? : Double, kl_beta? : Double, eps? : Double) -> Self
 
+#derive(Eq, @debug.Debug)
+pub(all) struct GrpoConfig {
+  group_size : Int32
+  clip_low : Double
+  clip_high : Double
+  kl_beta : Double
+  lr : Double
+  drop_zero_var : Bool
+}
+pub fn GrpoConfig::merge(Self, Self, wins? : @moonknob.Wins) -> Self raise @spec.Refused
+pub fn GrpoConfig::preset() -> Self
+pub fn GrpoConfig::validate(Self) -> Unit raise @spec.Refused
+
 pub struct LinUcb {
   alpha : Double
   dim : Int32
@@ -142,9 +181,25 @@ pub struct PpoAgent {
   actor : @nn.Linear
   critic : @nn.Linear
 }
+pub fn PpoAgent::act_masked(Self, Array[Double], mask~ : ArrayView[Bool]) -> (Int32, Double, Double) raise @spec.Refused
 pub fn PpoAgent::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub fn PpoAgent::select_action(Self, Array[Double]) -> (Int32, Double) raise @spec.Refused
 pub impl Agent for PpoAgent
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PpoConfig {
+  gamma : Double
+  gae_lambda : Double
+  clip_eps : Double
+  vf_clip_eps : Double
+  ent_coef : Double
+  vf_coef : Double
+  target_kl : Double
+  lr : Double
+}
+pub fn PpoConfig::merge(Self, Self, wins? : @moonknob.Wins) -> Self raise @spec.Refused
+pub fn PpoConfig::preset() -> Self
+pub fn PpoConfig::validate(Self) -> Unit raise @spec.Refused
 
 pub struct PpoLagrangian {
   clip_eps : Double
@@ -227,6 +282,19 @@ pub struct SacAgent {
 pub fn SacAgent::alpha(Self) -> Double
 pub fn SacAgent::new(Int32, Int32, init_alpha? : Double, target_entropy? : Double, seed? : UInt64) -> Self raise @spec.Refused
 pub fn SacAgent::update_alpha(Self, Double, lr? : Double) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SacConfig {
+  gamma : Double
+  tau : Double
+  alpha : Double
+  target_entropy : Double
+  lr : Double
+  capacity : Int32
+}
+pub fn SacConfig::merge(Self, Self, wins? : @moonknob.Wins) -> Self raise @spec.Refused
+pub fn SacConfig::preset() -> Self
+pub fn SacConfig::validate(Self) -> Unit raise @spec.Refused
 
 pub struct Sarsa {
   q : Array[Array[Double]]

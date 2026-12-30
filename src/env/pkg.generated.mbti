@@ -41,6 +41,26 @@ pub(all) enum Act {
   Cont(Array[Double])
 }
 
+pub struct AsyncVectorEnv[E] {
+  envs : Array[E]
+  obs_dim : Int32
+  lane_seeds : Array[UInt64]
+  buf_obs : Array[Array[Double]]
+  buf_rew : Array[Array[Double]]
+  buf_term : Array[Array[Bool]]
+  buf_trunc : Array[Array[Bool]]
+  final_obs_buf : Array[Array[Double]?]
+  mut active : Int32
+}
+pub fn[E] AsyncVectorEnv::active_buffer(Self[E]) -> Int32
+pub fn[E] AsyncVectorEnv::final_obs_at(Self[E], Int32) -> Array[Double]?
+pub fn[E] AsyncVectorEnv::new(Array[E], Int32, seed? : UInt64) -> Self[E]
+pub fn[E] AsyncVectorEnv::num_envs(Self[E]) -> Int32
+pub fn[E : Env] AsyncVectorEnv::reset_tensor(Self[E]) -> @spec.Tensor raise @spec.Refused
+pub fn[E] AsyncVectorEnv::seed_of(Self[E], Int32) -> UInt64
+pub fn[E : Env] AsyncVectorEnv::step_acts_tensor(Self[E], ArrayView[Act]) -> (@spec.Tensor, Array[Double], Array[Bool], Array[Bool]) raise @spec.Refused
+pub fn[E : Env] AsyncVectorEnv::step_tensor(Self[E], ArrayView[Int32]) -> (@spec.Tensor, Array[Double], Array[Bool], Array[Bool]) raise @spec.Refused
+
 pub struct BanditEnv {
   means : Array[Double]
   sigma : Double
@@ -192,6 +212,7 @@ pub fn[E] SyncVectorEnv::final_obs_at(Self[E], Int32) -> Array[Double]?
 pub fn[E] SyncVectorEnv::new(Array[E], Int32) -> Self[E]
 pub fn[E] SyncVectorEnv::num_envs(Self[E]) -> Int32
 pub fn[E : Env] SyncVectorEnv::reset_tensor(Self[E]) -> @spec.Tensor raise @spec.Refused
+pub fn[E : Env] SyncVectorEnv::step_acts_tensor(Self[E], ArrayView[Act]) -> (@spec.Tensor, Array[Double], Array[Bool], Array[Bool]) raise @spec.Refused
 pub fn[E : Env] SyncVectorEnv::step_tensor(Self[E], ArrayView[Int32]) -> (@spec.Tensor, Array[Double], Array[Bool], Array[Bool]) raise @spec.Refused
 
 pub struct TimeLimitEnv[E] {
@@ -207,6 +228,7 @@ pub struct VecEnv[E] {
 }
 pub fn[E] VecEnv::new(Array[E]) -> Self[E]
 pub fn[E : Env] VecEnv::reset_all(Self[E]) -> Array[Array[Double]]
+pub fn[E : Env] VecEnv::step_acts(Self[E], ArrayView[Act]) -> Array[VecStepResult]
 pub fn[E : Env] VecEnv::step_all(Self[E], Array[Int32]) -> Array[StepResult]
 pub fn[E : Env] VecEnv::step_autoreset(Self[E], Array[Int32]) -> Array[StepResult]
 pub fn[E : Env] VecEnv::step_autoreset_final(Self[E], Array[Int32]) -> Array[VecStepResult]

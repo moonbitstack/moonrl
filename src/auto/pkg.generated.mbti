@@ -11,7 +11,7 @@ import {
 // Values
 pub fn maml_rl_adapt((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, inner_lr? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
 
-pub fn tune_ppo_hparams_pso((Double, Double) -> Double, clip_min? : Double, clip_max? : Double, gamma_min? : Double, gamma_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> AutoRlResult raise @spec.Refused
+pub fn tune_rl_iqm_ci_tpe_asha((Double, Double) -> Array[Array[Double]], n_trials? : Int32, n_boot? : Int32, seed? : UInt64) -> (Double, Double, Double) raise @spec.Refused
 
 pub fn tune_rl_iqm_tpe_asha((Double, Double) -> Array[Double], n_trials? : Int32, seed? : UInt64) -> (Double, Double, Double) raise @spec.Refused
 
@@ -23,6 +23,27 @@ pub(all) struct AutoRlResult {
   best_gamma : Double
   best_score : Double
 }
+
+pub struct MamlRl {
+  inner_lr : Double
+  inner_steps : Int32
+  meta_lr : Double
+}
+pub fn MamlRl::adapt(Self, (@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+pub fn MamlRl::meta_step(Self, @spec.Tensor, ArrayView[(@spec.Tensor) -> @spec.Tensor raise @spec.Refused]) -> @spec.Tensor raise @spec.Refused
+pub fn MamlRl::new(inner_lr? : Double, inner_steps? : Int32, meta_lr? : Double) -> Self
+
+pub struct Pb2Population {
+  members : Array[PbtMember]
+  lr_min : Double
+  lr_max : Double
+  history_x : Array[Array[Double]]
+  history_y : Array[Double]
+  mut step : Int32
+  beta : Double
+}
+pub fn Pb2Population::exploit_and_explore(Self, ArrayView[Double]) -> Array[Double] raise @spec.Refused
+pub fn Pb2Population::new(Array[Double], lr_min? : Double, lr_max? : Double, beta? : Double) -> Self
 
 pub(all) struct PbtMember {
   mut lr : Double
@@ -42,6 +63,8 @@ pub struct Rl2Policy {
 }
 pub fn Rl2Policy::init_state(Self, batch_size? : Int32) -> @spec.Tensor raise @spec.Refused
 pub fn Rl2Policy::new(&@module.SequenceLayer, Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn Rl2Policy::rollout_episode(Self, ArrayView[@spec.Tensor], init_state? : @spec.Tensor) -> (Array[Int32], @spec.Tensor) raise @spec.Refused
+pub fn Rl2Policy::select_action(Self, @spec.Tensor, @spec.Tensor) -> (Int32, @spec.Tensor) raise @spec.Refused
 pub fn Rl2Policy::step(Self, @spec.Tensor, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor) raise @spec.Refused
 
 // Type aliases

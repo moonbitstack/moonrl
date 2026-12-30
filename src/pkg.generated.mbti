@@ -68,6 +68,8 @@ pub fn ppg_aux_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, beta
 
 pub fn ppo_clipped_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, clip_eps? : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn ppo_full_loss(ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double], clip_eps? : Double, vf_clip_eps? : Double, ent_coef? : Double, vf_coef? : Double, target_kl? : Double) -> (Double, Double, Bool) raise @spec.Refused
+
 pub fn process_rm_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
 pub fn qplex_mix(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
@@ -90,9 +92,11 @@ pub fn to_trajectory_dataset(Array[Array[@buffer.Transition]]) -> @dataset.Traje
 
 pub fn trajectory_windows(@dataset.TrajectoryDataset, size~ : Int32, stride? : Int32) -> Array[Array[@dataset.Transition]] raise @col.Refused
 
+pub fn trpo_step((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, (@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, max_kl? : Double, cg_iters? : Int32, backtrack_iters? : Int32, damping? : Double) -> (@spec.Tensor, Double, Bool) raise @spec.Refused
+
 pub fn trueskill_update(Double, Double, Double, Double, beta? : Double) -> ((Double, Double), (Double, Double))
 
-pub fn tune_ppo_hparams_pso((Double, Double) -> Double, clip_min? : Double, clip_max? : Double, gamma_min? : Double, gamma_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> @auto.AutoRlResult raise @spec.Refused
+pub fn tune_rl_iqm_ci_tpe_asha((Double, Double) -> Array[Array[Double]], n_trials? : Int32, n_boot? : Int32, seed? : UInt64) -> (Double, Double, Double) raise @spec.Refused
 
 pub fn tune_rl_iqm_tpe_asha((Double, Double) -> Array[Double], n_trials? : Int32, seed? : UInt64) -> (Double, Double, Double) raise @spec.Refused
 
@@ -115,6 +119,8 @@ pub using @env {type AcrobotEnv}
 
 pub using @env {type Act}
 
+pub using @env {type AsyncVectorEnv}
+
 pub using @auto {type AutoRlResult}
 
 pub using @env {type BanditEnv}
@@ -131,6 +137,8 @@ pub using @marl {type CfrSolver}
 
 pub using @algo {type Collector}
 
+pub using @algo {type ContinuousPpo}
+
 pub using @offline {type CqlAgent}
 
 pub using @algo {type DdpgAgent}
@@ -140,6 +148,8 @@ pub using @offline {type DecisionTransformer}
 pub using @algo {type DoubleDqn}
 
 pub using @algo {type DqnAgent}
+
+pub using @algo {type DreamerConfig}
 
 pub using @algo {type DuelingDqn}
 
@@ -165,6 +175,8 @@ pub using @env {type GridWorldEnv}
 
 pub using @algo {type GroupRelativePolicy}
 
+pub using @algo {type GrpoConfig}
+
 pub using @buffer {type HerBuffer}
 
 pub using @buffer {type HerStrategy}
@@ -180,6 +192,8 @@ pub using @env {type LanderEnv}
 pub using @buffer {type LazyReplayStorage}
 
 pub using @algo {type LinUcb}
+
+pub using @auto {type MamlRl}
 
 pub using @marl {type MappoCritic}
 
@@ -199,6 +213,8 @@ pub using @env {type NormalizeObsEnv}
 
 pub using @env {type NormalizeRewardEnv}
 
+pub using @auto {type Pb2Population}
+
 pub using @auto {type PbtMember}
 
 pub using @auto {type PbtPopulation}
@@ -210,6 +226,8 @@ pub using @marl {type PfspLeague}
 pub using @marl {type PlayerRating}
 
 pub using @algo {type PpoAgent}
+
+pub using @algo {type PpoConfig}
 
 pub using @algo {type PpoLagrangian}
 
@@ -240,6 +258,8 @@ pub using @algo {type RndExplorer}
 pub using @mb {type RssmDreamer}
 
 pub using @algo {type SacAgent}
+
+pub using @algo {type SacConfig}
 
 pub using @algo {type Sarsa}
 
