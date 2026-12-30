@@ -1,67 +1,49 @@
 ///|
-/// Epistemic uncertainty dynamics ensemble predicting `(next_obs_mean, next_obs_std, reward_mean)`.
-pub struct EnsembleWorldModel {
-  models : Array[@dl_nn.Linear]
-  obs_dim : Int32
+/// `DreamerV3` scale-invariant symmetric logarithm `sign(x) * ln(|x| + 1)`.
+pub fn symlog(x : Double) -> Double {
+  let a = x.abs()
+  let mag = @math.ln(a + 1.0)
+  if x < 0.0 {
+    -mag
+  } else {
+    mag
+  }
 }
 
 ///|
-pub fn EnsembleWorldModel::new(
-  obs_dim : Int32,
-  act_dim : Int32,
-  n_models~ : Int32 = 3,
-  seed~ : UInt64 = 42UL,
-) -> EnsembleWorldModel raise @jax_spec.Refused {
-  let models : Array[@dl_nn.Linear] = []
-  for i = 0; i < n_models; i = i + 1 {
-    models.push(
-      @dl_nn.Linear::new(
-        obs_dim + act_dim,
-        obs_dim + 1,
-        seed=seed + i.to_uint64(),
-      ),
-    )
+/// Inverse of `symlog`: `sign(x) * (exp(|x|) - 1)`.
+pub fn symexp(x : Double) -> Double {
+  let mag = @math.exp(x.abs()) - 1.0
+  if x < 0.0 {
+    -mag
+  } else {
+    mag
   }
-  { models, obs_dim, }
 }
 
 ///|
-pub fn EnsembleWorldModel::predict(
-  self : EnsembleWorldModel,
-  obs : @jax_spec.Tensor,
-  act : @jax_spec.Tensor,
-) -> (@jax_spec.Tensor, @jax_spec.Tensor, Double) raise @jax_spec.Refused {
-  let inp = @jax_spec.concat([obs, act], axis=1)
-  let od = self.obs_dim.to_int()
-  let preds : Array[Array[Double]] = []
-  let mut r_sum = 0.0
-  for m in self.models {
-    let p = @dl_mod.Module::forward(m, inp).to_doubles()
-    preds.push(p)
-    r_sum = r_sum + p[od]
+/// `DreamerV3` two-hot encoding of scalar `x` onto `n_bins` evenly spaced bins in `[lo, hi]`.
+pub fn two_hot_encode(
+  x : Double,
+  n_bins~ : Int32 = 21,
+  lo~ : Double = -20.0,
+  hi~ : Double = 20.0,
+) -> Array[Double] {
+  let m = if n_bins < 2 { 2 } else { n_bins }
+  let out = Array::make(m, 0.0)
+  let clamped = if x < lo { lo } else if x > hi { hi } else { x }
+  let step = (hi - lo) / (m - 1).to_double()
+  let pos = (clamped - lo) / step
+  let idx_lo = pos.floor().to_int()
+  let l = if idx_lo < 0 { 0 } else if idx_lo >= m - 1 { m - 1 } else { idx_lo }
+  if l == m - 1 {
+    out[m - 1] = 1.0
+  } else {
+    let frac = pos - l.to_double()
+    out[l] = 1.0 - frac
+    out[l + 1] = frac
   }
-  let k = self.models.length().to_double()
-  let mean = Array::make(od, 0.0)
-  let std = Array::make(od, 0.0)
-  for j = 0; j < od; j = j + 1 {
-    let mut s = 0.0
-    for p in preds {
-      s = s + p[j]
-    }
-    let mu = s / k
-    mean[j] = mu
-    let mut ss = 0.0
-    for p in preds {
-      let d = p[j] - mu
-      ss = ss + d * d
-    }
-    std[j] = (ss / k).sqrt()
-  }
-  (
-    @jax_spec.Tensor::from_array(mean, shape=[1, self.obs_dim]),
-    @jax_spec.Tensor::from_array(std, shape=[1, self.obs_dim]),
-    r_sum / k,
-  )
+  out
 }
 
 ///|
@@ -121,202 +103,4 @@ pub fn RssmDreamer::sync_target(
     ),
     hidden_dim: self.hidden_dim,
   }
-}
-
-///|
-/// Cross-Entropy Method (`CEM`) shooting planner for continuous action sequences.
-pub struct CemPlanner {
-  horizon : Int32
-  n_samples : Int32
-  n_elites : Int32
-  n_iters : Int32
-  seed : UInt64
-}
-
-///|
-pub fn CemPlanner::new(
-  horizon~ : Int32 = 5,
-  n_samples~ : Int32 = 32,
-  n_elites~ : Int32 = 6,
-  n_iters~ : Int32 = 4,
-  seed~ : UInt64 = 42UL,
-) -> CemPlanner {
-  { horizon, n_samples, n_elites, n_iters, seed, }
-}
-
-///|
-pub fn CemPlanner::plan(
-  self : CemPlanner,
-  score_seq : (Array[Double]) -> Double,
-  low~ : Double = -1.0,
-  high~ : Double = 1.0,
-) -> Array[Double] {
-  let h = self.horizon.to_int()
-  let mean = Array::make(h, 0.0)
-  let std = Array::make(h, 0.5 * (high - low))
-  let rng = @moonrand.seeded(@env.seed_bytes(self.seed))
-  for _it = 0; _it < self.n_iters; _it = _it + 1 {
-    let cands : Array[(Double, Array[Double])] = []
-    for _s = 0; _s < self.n_samples; _s = _s + 1 {
-      let seq = Array::make(h, 0.0)
-      for t = 0; t < h; t = t + 1 {
-        let raw = @moonrand.gauss(rng, mu=mean[t], sigma=std[t])
-        seq[t] = if raw < low { low } else if raw > high { high } else { raw }
-      }
-      cands.push((score_seq(seq), seq))
-    }
-    cands.sort_by(fn(a, b) {
-      if a.0 > b.0 {
-        -1
-      } else if a.0 < b.0 {
-        1
-      } else {
-        0
-      }
-    })
-    let k = if self.n_elites < cands.length() {
-      self.n_elites
-    } else {
-      cands.length()
-    }
-    for t = 0; t < h; t = t + 1 {
-      let mut s = 0.0
-      for i = 0; i < k; i = i + 1 {
-        s = s + cands[i].1[t]
-      }
-      let mu = s / k.to_double()
-      mean[t] = mu
-      let mut ss = 0.0
-      for i = 0; i < k; i = i + 1 {
-        let d = cands[i].1[t] - mu
-        ss = ss + d * d
-      }
-      std[t] = (ss / k.to_double()).sqrt() + 1.0e-3
-    }
-  }
-  mean
-}
-
-///|
-/// Model Predictive Path Integral (`MPPI`) softmax-weighted trajectory planner.
-pub struct MppiPlanner {
-  horizon : Int32
-  n_samples : Int32
-  temperature : Double
-  seed : UInt64
-}
-
-///|
-pub fn MppiPlanner::new(
-  horizon~ : Int32 = 5,
-  n_samples~ : Int32 = 32,
-  temperature~ : Double = 1.0,
-  seed~ : UInt64 = 42UL,
-) -> MppiPlanner {
-  { horizon, n_samples, temperature, seed, }
-}
-
-///|
-pub fn MppiPlanner::plan(
-  self : MppiPlanner,
-  score_seq : (Array[Double]) -> Double,
-  noise_std~ : Double = 0.5,
-) -> Array[Double] {
-  let h = self.horizon.to_int()
-  let rng = @moonrand.seeded(@env.seed_bytes(self.seed))
-  let seqs : Array[Array[Double]] = []
-  let scores : Array[Double] = []
-  let mut max_s = -1.0e308
-  for _s = 0; _s < self.n_samples; _s = _s + 1 {
-    let seq = Array::make(h, 0.0)
-    for t = 0; t < h; t = t + 1 {
-      seq[t] = @moonrand.gauss(rng, mu=0.0, sigma=noise_std)
-    }
-    let sc = score_seq(seq)
-    if sc > max_s {
-      max_s = sc
-    }
-    seqs.push(seq)
-    scores.push(sc)
-  }
-  let ws : Array[Double] = []
-  let mut wsum = 0.0
-  for sc in scores {
-    let w = @math.exp((sc - max_s) / self.temperature)
-    ws.push(w)
-    wsum = wsum + w
-  }
-  let out = Array::make(h, 0.0)
-  let inv = if wsum > 1.0e-12 { 1.0 / wsum } else { 1.0 }
-  for i = 0; i < seqs.length(); i = i + 1 {
-    let wi = ws[i] * inv
-    for t = 0; t < h; t = t + 1 {
-      out[t] = out[t] + wi * seqs[i][t]
-    }
-  }
-  out
-}
-
-///|
-/// Generic PUCT Monte Carlo Tree Search planner over deterministic transitions.
-pub struct Mcts {
-  n_actions : Int32
-  n_simulations : Int32
-  c_puct : Double
-}
-
-///|
-pub fn Mcts::new(
-  n_actions : Int32,
-  n_simulations~ : Int32 = 32,
-  c_puct~ : Double = 1.4,
-) -> Mcts {
-  { n_actions, n_simulations, c_puct, }
-}
-
-///|
-pub fn Mcts::search(
-  self : Mcts,
-  root_eval : (Int32) -> (Double, Array[Double]),
-) -> Int32 {
-  let na = self.n_actions.to_int()
-  let visits = Array::make(na, 0)
-  let value_sum = Array::make(na, 0.0)
-  let priors = Array::make(na, 1.0 / na.to_double())
-  for _sim = 0; _sim < self.n_simulations; _sim = _sim + 1 {
-    let mut total_v = 1.0
-    for v in visits {
-      total_v = total_v + v.to_double()
-    }
-    let sqrt_n = total_v.sqrt()
-    let mut best_a = 0
-    let mut best_score = -1.0e308
-    for a = 0; a < na; a = a + 1 {
-      let q = if visits[a] > 0 {
-        value_sum[a] / visits[a].to_double()
-      } else {
-        0.0
-      }
-      let u = self.c_puct * priors[a] * sqrt_n / (1.0 + visits[a].to_double())
-      if q + u > best_score {
-        best_score = q + u
-        best_a = a
-      }
-    }
-    let (leaf_val, next_priors) = root_eval(best_a)
-    visits[best_a] = visits[best_a] + 1
-    value_sum[best_a] = value_sum[best_a] + leaf_val
-    if next_priors.length() == na && _sim == 0 {
-      for a = 0; a < na; a = a + 1 {
-        priors[a] = next_priors[a]
-      }
-    }
-  }
-  let mut best_action = 0
-  for a = 1; a < na; a = a + 1 {
-    if visits[a] > visits[best_action] {
-      best_action = a
-    }
-  }
-  best_action
 }

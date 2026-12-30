@@ -38,8 +38,8 @@ test "Wave7 moonrl: mask, vtrace, RLOO, DAPO, symlog, RND/ICM/Munchausen, ORM/PR
   assert_true(@algo.dapo_advantages([0.0, 1.0, 2.0]) is Some(_))
 
   // DreamerV3 symlog / symexp roundtrip
-  assert_true(rl_approx(@algo.symexp(@algo.symlog(1000.0)), 1000.0, tol=1.0e-3))
-  assert_true(rl_approx(@algo.symexp(@algo.symlog(-42.5)), -42.5, tol=1.0e-3))
+  assert_true(rl_approx(@mb.symexp(@mb.symlog(1000.0)), 1000.0, tol=1.0e-3))
+  assert_true(rl_approx(@mb.symexp(@mb.symlog(-42.5)), -42.5, tol=1.0e-3))
 
   // Exploration RND / ICM / Munchausen
   let t1 = @jax_spec.Tensor::from_array([1.0, 2.0])

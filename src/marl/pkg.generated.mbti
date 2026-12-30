@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn qplex_mix(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
+
 pub fn trueskill_update(Double, Double, Double, Double, beta? : Double) -> ((Double, Double), (Double, Double))
 
 pub fn vdn_mix(Array[Double]) -> Double
@@ -24,6 +26,23 @@ pub struct CfrSolver {
 }
 pub fn CfrSolver::new(Int32, Int32) -> Self
 pub fn CfrSolver::solve(Self, Array[Array[Double]], iters? : Int32) -> (Array[Double], Array[Double])
+
+pub struct InfoSetNode {
+  regret_sum : Array[Double]
+  strategy_sum : Array[Double]
+}
+pub fn InfoSetNode::average_strategy(Self) -> Array[Double]
+pub fn InfoSetNode::new(Int32) -> Self
+pub fn InfoSetNode::strategy(Self, reach_weight? : Double) -> Array[Double]
+
+pub struct KuhnPoker {
+  mut cards : Array[Int32]
+  mut history : Array[Int32]
+  mut player : Int32
+  mut seed : UInt64
+}
+pub fn KuhnPoker::new(seed? : UInt64) -> Self
+pub impl AecEnv for KuhnPoker
 
 pub struct MappoCritic {
   net : @nn.Linear
@@ -63,8 +82,22 @@ pub fn QmixMixer::new(Int32, Int32, hidden_dim? : Int32, seed? : UInt64) -> Self
 // Type aliases
 
 // Traits
+pub(open) trait AecEnv {
+  fn n_players(Self) -> Int32
+  fn current_player(Self) -> Int32
+  fn legal_mask(Self) -> Array[Bool]
+  fn reset_game(Self) -> Array[Double]
+  fn step_player(Self, Int32) -> (Array[Double], Array[Double], Bool)
+}
+
 pub(open) trait MultiEnv {
   fn num_agents(Self) -> Int32
   fn reset(Self) -> Array[Array[Double]]
   fn step(Self, Array[Int32]) -> (Array[Array[Double]], Array[Double], Bool)
+}
+
+pub(open) trait ParallelEnv {
+  fn n_agents(Self) -> Int32
+  fn reset_all(Self) -> Array[Array[Double]]
+  fn step_all(Self, Array[Int32]) -> (Array[Array[Double]], Array[Double], Array[Bool], Array[Bool])
 }

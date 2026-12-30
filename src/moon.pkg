@@ -1,6 +1,4 @@
 import {
-  "moonbitstack/moondl/nn" @dl_nn,
-  "moonbitstack/moonjax/spec" @jax_spec,
   "moonbitstack/moonrl/algo",
   "moonbitstack/moonrl/auto",
   "moonbitstack/moonrl/buffer",

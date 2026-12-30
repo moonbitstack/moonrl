@@ -8,6 +8,11 @@ import {
 }
 
 // Values
+pub fn symexp(Double) -> Double
+
+pub fn symlog(Double) -> Double
+
+pub fn two_hot_encode(Double, n_bins? : Int32, lo? : Double, hi? : Double) -> Array[Double]
 
 // Errors
 
@@ -26,6 +31,7 @@ pub struct EnsembleWorldModel {
   models : Array[@nn.Linear]
   obs_dim : Int32
 }
+pub fn EnsembleWorldModel::mbpo_rollout(Self, @spec.Tensor, ArrayView[@spec.Tensor], uncertainty_beta? : Double) -> (Array[@spec.Tensor], Array[Double]) raise @spec.Refused
 pub fn EnsembleWorldModel::new(Int32, Int32, n_models? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub fn EnsembleWorldModel::predict(Self, @spec.Tensor, @spec.Tensor) -> (@spec.Tensor, @spec.Tensor, Double) raise @spec.Refused
 
@@ -36,6 +42,7 @@ pub struct Mcts {
 }
 pub fn Mcts::new(Int32, n_simulations? : Int32, c_puct? : Double) -> Self
 pub fn Mcts::search(Self, (Int32) -> (Double, Array[Double])) -> Int32
+pub fn Mcts::search_policy(Self, (Int32) -> (Double, Array[Double])) -> (Array[Int32], Array[Double])
 
 pub struct MppiPlanner {
   horizon : Int32

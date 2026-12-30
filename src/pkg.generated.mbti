@@ -16,19 +16,39 @@ import {
 }
 
 // Values
+pub fn airl_shaped_reward(Double, Double, Double, gamma? : Double) -> Double
+
 pub fn clip_action(Array[Double], Array[Double], Array[Double]) -> Array[Double]
 
 pub fn compute_gae(Array[Double], Array[Double], Array[Bool], next_value? : Double, gamma? : Double, lam? : Double) -> (Array[Double], Array[Double])
+
+pub fn compute_gae_split(ArrayView[Double], ArrayView[Double], ArrayView[Bool], ArrayView[Bool], next_value? : Double, gamma? : Double, lam? : Double) -> (Array[Double], Array[Double])
 
 pub fn cpo_project_step(Array[Double], Array[Double], Double, step_size? : Double) -> Array[Double]
 
 pub fn cql_penalty(@spec.Tensor, @spec.Tensor, alpha? : Double) -> @spec.Tensor raise @spec.Refused
 
+pub fn dapo_advantages(ArrayView[Double], min_std? : Double) -> Array[Double]?
+
 pub fn default_linear_policy(Int32, Int32) -> @nn.Linear raise @spec.Refused
+
+pub fn drgrpo_advantages(ArrayView[Double]) -> Array[Double]
 
 pub fn eval_iqm_ci(Array[Array[Double]], level? : Double, n_boot? : Int32, seed? : UInt64) -> (Double, Double, Double)
 
+pub fn[E : @env.Env, A : @algo.Agent] eval_policy(A, E, episodes? : Int32, max_steps? : Int32, seed? : UInt64) -> @algo.EvalReport
+
+pub fn[S] from_game(@env.Space, @env.Space, () -> (S, Array[Double]), (S, Int32) -> (S, @env.StepResult)) -> @env.GameEnv[S]
+
 pub fn from_trajectory_dataset(@dataset.TrajectoryDataset) -> Array[Array[@buffer.Transition]] raise @col.Refused
+
+#callsite(autofill(loc))
+pub fn guard_masked_action(Int32, ArrayView[Bool], loc~ : SourceLoc) -> Int32 raise @spec.Refused
+
+#callsite(autofill(loc))
+pub fn guard_masked_multi_action(ArrayView[Int32], ArrayView[Array[Bool]], loc~ : SourceLoc) -> Array[Int32] raise @spec.Refused
+
+pub fn icm_curiosity_reward(@spec.Tensor, @spec.Tensor, scale? : Double) -> Double raise @spec.Refused
 
 pub fn iq_learn_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, gamma? : Double) -> @spec.Tensor raise @spec.Refused
 
@@ -36,9 +56,33 @@ pub fn iql_expectile_loss(@spec.Tensor, tau? : Double) -> @spec.Tensor raise @sp
 
 pub fn maml_rl_adapt((@spec.Tensor) -> @spec.Tensor raise @spec.Refused, @spec.Tensor, inner_lr? : Double, steps? : Int32) -> @spec.Tensor raise @spec.Refused
 
+pub fn munchausen_reward(Double, Double, alpha? : Double, tau? : Double, lo? : Double) -> Double
+
+pub fn outcome_rm_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
 pub fn policy_grad_step(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn policy_iter(Int32, Int32, (Int32, Int32) -> (Int32, Double, Bool), gamma? : Double, tol? : Double, max_outer? : Int32, max_eval? : Int32) -> (Array[Double], Array[Int32])
+
+pub fn ppg_aux_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, beta_clone? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn ppo_clipped_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, clip_eps? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn process_rm_loss(@spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+pub fn qplex_mix(ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double
+
+pub fn qr_huber_loss(ArrayView[Double], ArrayView[Double], kappa? : Double) -> Double
+
+pub fn rebrac_actor_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, beta? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn rloo_advantages(ArrayView[Double]) -> Array[Double]
+
+pub fn rnd_intrinsic_reward(@spec.Tensor, @spec.Tensor) -> Double raise @spec.Refused
+
+pub fn symexp(Double) -> Double
+
+pub fn symlog(Double) -> Double
 
 pub fn td3_bc_policy_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, alpha? : Double) -> @spec.Tensor raise @spec.Refused
 
@@ -46,13 +90,19 @@ pub fn to_trajectory_dataset(Array[Array[@buffer.Transition]]) -> @dataset.Traje
 
 pub fn trajectory_windows(@dataset.TrajectoryDataset, size~ : Int32, stride? : Int32) -> Array[Array[@dataset.Transition]] raise @col.Refused
 
+pub fn trueskill_update(Double, Double, Double, Double, beta? : Double) -> ((Double, Double), (Double, Double))
+
 pub fn tune_ppo_hparams_pso((Double, Double) -> Double, clip_min? : Double, clip_max? : Double, gamma_min? : Double, gamma_max? : Double, n_particles? : Int32, max_iter? : Int32, seed? : UInt64) -> @auto.AutoRlResult raise @spec.Refused
 
 pub fn tune_rl_iqm_tpe_asha((Double, Double) -> Array[Double], n_trials? : Int32, seed? : UInt64) -> (Double, Double, Double) raise @spec.Refused
 
+pub fn two_hot_encode(Double, n_bins? : Int32, lo? : Double, hi? : Double) -> Array[Double]
+
 pub fn value_iteration(Int32, Int32, (Int32, Int32) -> (Int32, Double, Bool), gamma? : Double, tol? : Double, max_iter? : Int32) -> (Array[Double], Array[Int32])
 
 pub fn vdn_mix(Array[Double]) -> Double
+
+pub fn vtrace_targets(ArrayView[Double], ArrayView[Double], Double, ArrayView[Double], ArrayView[Double], gamma? : Double, rho_bar? : Double, c_bar? : Double) -> Array[Double] raise @spec.Refused
 
 // Errors
 
@@ -60,6 +110,10 @@ pub fn vdn_mix(Array[Double]) -> Double
 
 // Type aliases
 pub using @algo {type A2cAgent}
+
+pub using @env {type AcrobotEnv}
+
+pub using @env {type Act}
 
 pub using @auto {type AutoRlResult}
 
@@ -72,6 +126,10 @@ pub using @algo {type C51CategoricalDqn}
 pub using @env {type CartPoleEnv}
 
 pub using @mb {type CemPlanner}
+
+pub using @marl {type CfrSolver}
+
+pub using @algo {type Collector}
 
 pub using @offline {type CqlAgent}
 
@@ -87,13 +145,19 @@ pub using @algo {type DuelingDqn}
 
 pub using @mb {type EnsembleWorldModel}
 
+pub using @algo {type EvalReport}
+
 pub using @algo {type ExpectedSarsa}
+
+pub using @offline {type FlowQl}
 
 pub using @env {type FrameStackEnv}
 
 pub using @buffer {type GaeRolloutBuffer}
 
 pub using @offline {type GailDiscriminator}
+
+pub using @env {type GameEnv}
 
 pub using @buffer {type GoalTransition}
 
@@ -103,11 +167,23 @@ pub using @algo {type GroupRelativePolicy}
 
 pub using @buffer {type HerBuffer}
 
+pub using @buffer {type HerStrategy}
+
+pub using @marl {type InfoSetNode}
+
 pub using @offline {type IqlAgent}
+
+pub using @marl {type KuhnPoker}
+
+pub using @env {type LanderEnv}
+
+pub using @buffer {type LazyReplayStorage}
 
 pub using @algo {type LinUcb}
 
 pub using @marl {type MappoCritic}
+
+pub using @env {type MaskGuard}
 
 pub using @env {type MatrixGameEnv}
 
@@ -145,19 +221,33 @@ pub using @marl {type QmixMixer}
 
 pub using @algo {type RainbowAgent}
 
+pub using @offline {type RebracAgent}
+
 pub using @env {type RecordEpisodeStatsEnv}
+
+pub using @algo {type RedqCritic}
 
 pub using @buffer {type ReplayBuffer}
 
 pub using @auto {type Rl2Policy}
 
+pub using @algo {type RlConfig}
+
+pub using @algo {type RlvrEngine}
+
+pub using @algo {type RndExplorer}
+
 pub using @mb {type RssmDreamer}
 
 pub using @algo {type SacAgent}
 
+pub using @algo {type Sarsa}
+
 pub using @env {type Space}
 
 pub using @env {type StepResult}
+
+pub using @env {type SyncVectorEnv}
 
 pub using @algo {type Td3Agent}
 
@@ -171,8 +261,18 @@ pub using @algo {type Ucb1}
 
 pub using @env {type VecEnv}
 
+pub using @env {type VecStepResult}
+
+pub using @marl {trait AecEnv}
+
+pub using @algo {trait Agent}
+
 pub using @env {trait Env}
 
 pub using @marl {trait MultiEnv}
+
+pub using @marl {trait ParallelEnv}
+
+pub using @algo {trait VerifierReward}
 
 // Traits

@@ -1,99 +1,125 @@
-// Copyright 2026 Leo Cheng
-// SPDX-License-Identifier: Apache-2.0
-
 ///|
-/// IMPALA `V-trace` off-policy importance-truncated value targets (matches multi-step Bellman when `rhos == 1`).
-pub fn vtrace_targets(
-  rewards : ArrayView[Double],
-  values : ArrayView[Double],
-  next_value : Double,
-  rhos : ArrayView[Double],
-  cs : ArrayView[Double],
-  gamma~ : Double = 0.99,
-  rho_bar~ : Double = 1.0,
-  c_bar~ : Double = 1.0,
-) -> Array[Double] raise @jax_spec.Refused {
-  let t = rewards.length()
-  if t == 0 || values.length() != t || rhos.length() != t || cs.length() != t {
-    raise @jax_spec.ShapeMismatch("vtrace_targets: length mismatch")
-  }
-  let vs = Array::make(t, 0.0)
-  let mut v_next = next_value
-  let mut vs_next = next_value
-  for i = t - 1; i >= 0; i = i - 1 {
-    let rho_t = if rhos[i] < rho_bar { rhos[i] } else { rho_bar }
-    let c_t = if cs[i] < c_bar { cs[i] } else { c_bar }
-    let delta = rho_t * (rewards[i] + gamma * v_next - values[i])
-    let v_s = values[i] + delta + gamma * c_t * (vs_next - v_next)
-    vs[i] = v_s
-    v_next = values[i]
-    vs_next = v_s
-  }
-  vs
+/// Construct a default single-layer linear policy head.
+pub fn default_linear_policy(
+  obs_dim : Int32,
+  act_dim : Int32,
+) -> @dl_nn.Linear raise @jax_spec.Refused {
+  @dl_nn.Linear::new(obs_dim, act_dim)
 }
 
 ///|
-/// Leave-One-Out (`RLOO`) unbiased critic-free policy advantages with exact zero mean.
-pub fn rloo_advantages(rewards : ArrayView[Double]) -> Array[Double] {
-  let g = rewards.length()
-  if g <= 1 {
-    return Array::make(g, 0.0)
+/// Open agent contract decoupled from rollout collection and evaluation runners.
+pub(open) trait Agent {
+  fn act(Self, Array[Double], deterministic~ : Bool) -> Int32
+  fn learn_step(Self, @buffer.Transition) -> Unit
+}
+
+///|
+/// Summary metrics produced by `eval_policy`.
+#derive(Eq, @debug.Debug)
+pub(all) struct EvalReport {
+  episodes : Int32
+  mean_return : Double
+  std_return : Double
+  iqm : Double
+  ci_low : Double
+  ci_high : Double
+  mean_length : Double
+}
+
+///|
+/// Collect `n_steps` transitions from an `Env` using any `Agent`.
+pub struct Collector[E, A] {
+  env : E
+  agent : A
+  mut obs : Array[Double]
+  mut total_steps : Int32
+}
+
+///|
+pub fn[E : @env.Env, A] Collector::new(env : E, agent : A) -> Collector[E, A] {
+  let obs = @env.Env::reset(env)
+  { env, agent, obs, total_steps: 0, }
+}
+
+///|
+/// Collect up to `n_steps` environment transitions and reset automatically on done.
+pub fn[E : @env.Env, A : Agent] Collector::collect(
+  self : Collector[E, A],
+  n_steps : Int32,
+  deterministic~ : Bool = false,
+) -> Array[@buffer.Transition] {
+  let out : Array[@buffer.Transition] = []
+  for _i = 0; _i < n_steps; _i = _i + 1 {
+    let action = Agent::act(self.agent, self.obs, deterministic~)
+    let sr = @env.Env::step(self.env, action)
+    let done = sr.terminated || sr.truncated
+    out.push({
+      obs: self.obs.copy(),
+      action,
+      reward: sr.reward,
+      next_obs: sr.obs.copy(),
+      done,
+    })
+    self.total_steps = self.total_steps + 1
+    if done {
+      self.obs = @env.Env::reset(self.env)
+    } else {
+      self.obs = sr.obs
+    }
   }
+  out
+}
+
+///|
+/// Deterministic multi-episode policy evaluator returning summary statistics and IQM bootstrap CI.
+pub fn[E : @env.Env, A : Agent] eval_policy(
+  agent : A,
+  env : E,
+  episodes~ : Int32 = 5,
+  max_steps~ : Int32 = 200,
+  seed~ : UInt64 = 42UL,
+) -> EvalReport {
+  let rets : Array[Double] = []
+  let mut len_sum = 0.0
+  let n_eps = if episodes < 1 { 1 } else { episodes }
+  for _ep = 0; _ep < n_eps; _ep = _ep + 1 {
+    let mut obs = @env.Env::reset(env)
+    let mut ep_ret = 0.0
+    let mut ep_len = 0
+    for _t = 0; _t < max_steps; _t = _t + 1 {
+      let action = Agent::act(agent, obs, deterministic=true)
+      let sr = @env.Env::step(env, action)
+      ep_ret = ep_ret + sr.reward
+      ep_len = ep_len + 1
+      obs = sr.obs
+      if sr.terminated || sr.truncated {
+        break
+      }
+    }
+    rets.push(ep_ret)
+    len_sum = len_sum + ep_len.to_double()
+  }
+  let n_f = rets.length().to_double()
   let mut sum = 0.0
-  for r in rewards {
-    sum += r
+  for r in rets {
+    sum = sum + r
   }
-  let denom = (g - 1).to_double()
-  Array::makei(g, i => rewards[i] - (sum - rewards[i]) / denom)
-}
-
-///|
-/// `DAPO` asymmetric decoupled clipping and dynamic zero-variance group filtering.
-/// Returns `None` when the group reward variance is effectively zero.
-pub fn dapo_advantages(
-  rewards : ArrayView[Double],
-  min_std~ : Double = 1.0e-8,
-) -> Array[Double]? {
-  let g = rewards.length()
-  if g < 2 {
-    return None
-  }
-  let mut mean = 0.0
-  for r in rewards {
-    mean += r
-  }
-  mean /= g.to_double()
-  let mut var_ = 0.0
-  for r in rewards {
+  let mean = sum / n_f
+  let mut ss = 0.0
+  for r in rets {
     let d = r - mean
-    var_ += d * d
+    ss = ss + d * d
   }
-  let sd = (var_ / g.to_double()).sqrt()
-  if sd <= min_std {
-    return None
-  }
-  Some(Array::makei(g, i => (rewards[i] - mean) / sd))
-}
-
-///|
-/// `DreamerV3` scale-invariant symmetric logarithm `sign(x) * ln(|x| + 1)`.
-pub fn symlog(x : Double) -> Double {
-  let a = x.abs()
-  let mag = @math.ln(a + 1.0)
-  if x < 0.0 {
-    -mag
-  } else {
-    mag
-  }
-}
-
-///|
-/// Inverse of `symlog`: `sign(x) * (exp(|x|) - 1)`.
-pub fn symexp(x : Double) -> Double {
-  let mag = @math.exp(x.abs()) - 1.0
-  if x < 0.0 {
-    -mag
-  } else {
-    mag
+  let sd = (ss / n_f).sqrt()
+  let (iqm, ci_low, ci_high) = @buffer.eval_iqm_ci([rets], seed~)
+  {
+    episodes: n_eps,
+    mean_return: mean,
+    std_return: sd,
+    iqm,
+    ci_low,
+    ci_high,
+    mean_length: len_sum / n_f,
   }
 }

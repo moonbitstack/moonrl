@@ -1,4 +1,5 @@
 ///|
+/// Single environment transition stored in replay buffers.
 pub(all) struct Transition {
   obs : Array[Double]
   action : Int32
@@ -8,6 +9,7 @@ pub(all) struct Transition {
 }
 
 ///|
+/// Uniform circular experience replay buffer.
 pub struct ReplayBuffer {
   capacity : Int32
   items : Array[Transition]
@@ -39,7 +41,7 @@ pub fn ReplayBuffer::sample(
   if n == 0 {
     return []
   }
-  let rng = @moonrand.seeded(Bytes::make(32, seed.to_byte())[:])
+  let rng = @moonrand.seeded(seed_bytes(seed))
   let out : Array[Transition] = []
   for _i = 0; _i < batch_size; _i = _i + 1 {
     let idx = @moonrand.randint(rng, 0L, (n - 1).to_int64()).to_int() % n
@@ -49,7 +51,7 @@ pub fn ReplayBuffer::sample(
 }
 
 ///|
-/// Prioritized Experience Replay (SumTree) buffer.
+/// Prioritized Experience Replay (SumTree) buffer with `O(log N)` update and proportional sampling.
 pub struct PrioritizedReplayBuffer {
   capacity : Int32
   tree : Array[Double]
@@ -93,6 +95,7 @@ pub fn PrioritizedReplayBuffer::push(
 }
 
 ///|
+/// Return total priority mass stored at the SumTree root.
 pub fn PrioritizedReplayBuffer::total_priority(
   self : PrioritizedReplayBuffer,
 ) -> Double {
@@ -100,32 +103,147 @@ pub fn PrioritizedReplayBuffer::total_priority(
 }
 
 ///|
-/// Generalized Advantage Estimation `(advantages, returns)`.
-pub fn compute_gae(
-  rewards : Array[Double],
-  values : Array[Double],
-  dones : Array[Bool],
-  next_value~ : Double = 0.0,
-  gamma~ : Double = 0.99,
-  lam~ : Double = 0.95,
-) -> (Array[Double], Array[Double]) {
-  let n = rewards.length()
-  let adv = Array::make(n, 0.0)
-  let ret = Array::make(n, 0.0)
-  let mut gae = 0.0
-  for t = n - 1; t >= 0; t = t - 1 {
-    let nv = if dones[t] {
-      0.0
-    } else if t == n - 1 {
-      next_value
-    } else {
-      values[t + 1]
-    }
-    let mask = if dones[t] { 0.0 } else { 1.0 }
-    let delta = rewards[t] + gamma * nv * mask - values[t]
-    gae = delta + gamma * lam * mask * gae
-    adv[t] = gae
-    ret[t] = gae + values[t]
+/// Update a SumTree leaf priority at slot `data_idx` (`O(log N)`).
+pub fn PrioritizedReplayBuffer::update_priority(
+  self : PrioritizedReplayBuffer,
+  data_idx : Int32,
+  priority : Double,
+) -> Unit {
+  if data_idx < 0 || data_idx >= self.capacity {
+    return
   }
-  (adv, ret)
+  let p = if priority > 1.0e-8 { priority } else { 1.0e-8 }
+  let leaf = data_idx + self.capacity - 1
+  let delta = p - self.tree[leaf]
+  let mut idx = leaf
+  self.tree[idx] = p
+  while idx > 0 {
+    idx = (idx - 1) / 2
+    self.tree[idx] = self.tree[idx] + delta
+  }
+}
+
+///|
+/// Proportional SumTree sampling returning `(data_indices, transitions, is_weights)`.
+pub fn PrioritizedReplayBuffer::sample(
+  self : PrioritizedReplayBuffer,
+  batch_size : Int32,
+  beta~ : Double = 0.4,
+  seed~ : UInt64 = 42UL,
+) -> (Array[Int32], Array[Transition], Array[Double]) {
+  let total = self.tree[0]
+  if self.count == 0 || total <= 0.0 || batch_size <= 0 {
+    return ([], [], [])
+  }
+  let rng = @moonrand.seeded(seed_bytes(seed))
+  let idxs : Array[Int32] = []
+  let trs : Array[Transition] = []
+  let ws : Array[Double] = []
+  let seg = total / batch_size.to_double()
+  let mut max_w = 0.0
+  let n_f = self.count.to_double()
+  for b = 0; b < batch_size; b = b + 1 {
+    let target = (b.to_double() + @moonrand.random(rng)) * seg
+    let mut idx = 0
+    let mut rem = target
+    while idx < self.capacity - 1 {
+      let left = 2 * idx + 1
+      let right = left + 1
+      if rem <= self.tree[left] {
+        idx = left
+      } else {
+        rem = rem - self.tree[left]
+        idx = right
+      }
+    }
+    let data_idx = idx - (self.capacity - 1)
+    let prio = if self.tree[idx] > 1.0e-12 { self.tree[idx] } else { 1.0e-12 }
+    let prob = prio / total
+    let w = @math.pow(n_f * prob, -beta)
+    if w > max_w {
+      max_w = w
+    }
+    match self.items[data_idx] {
+      Some(tr) => {
+        idxs.push(data_idx)
+        trs.push(tr)
+        ws.push(w)
+      }
+      None => ()
+    }
+  }
+  let norm_ws : Array[Double] = []
+  let inv_max = if max_w > 1.0e-12 { 1.0 / max_w } else { 1.0 }
+  for w in ws {
+    norm_ws.push(w * inv_max)
+  }
+  (idxs, trs, norm_ws)
+}
+
+///|
+/// Bounded-cache lazy frame replay storage keeping at most `cache_limit` resident decoded frames.
+pub struct LazyReplayStorage {
+  capacity : Int32
+  cache_limit : Int32
+  frames : Array[Array[Double]]
+  cache_order : Array[Int32]
+  mut pos : Int32
+}
+
+///|
+pub fn LazyReplayStorage::new(
+  capacity~ : Int32 = 1024,
+  cache_limit~ : Int32 = 64,
+) -> LazyReplayStorage {
+  {
+    capacity,
+    cache_limit: if cache_limit < 1 {
+      1
+    } else {
+      cache_limit
+    },
+    frames: [],
+    cache_order: [],
+    pos: 0,
+  }
+}
+
+///|
+pub fn LazyReplayStorage::push(
+  self : LazyReplayStorage,
+  frame : Array[Double],
+) -> Int32 {
+  let slot = if self.frames.length() < self.capacity {
+    let idx = self.frames.length()
+    self.frames.push(frame.copy())
+    idx
+  } else {
+    let idx = self.pos
+    self.frames[idx] = frame.copy()
+    idx
+  }
+  self.pos = (self.pos + 1) % self.capacity
+  slot
+}
+
+///|
+pub fn LazyReplayStorage::get_cached(
+  self : LazyReplayStorage,
+  idx : Int32,
+) -> Array[Double]? {
+  if idx < 0 || idx >= self.frames.length() {
+    return None
+  }
+  if !self.cache_order.contains(idx) {
+    if self.cache_order.length() >= self.cache_limit {
+      let _ = self.cache_order.remove(0)
+    }
+    self.cache_order.push(idx)
+  }
+  Some(self.frames[idx])
+}
+
+///|
+pub fn LazyReplayStorage::resident_count(self : LazyReplayStorage) -> Int32 {
+  self.cache_order.length()
 }

@@ -1,11 +1,24 @@
 ///|
+/// Unified multi-space descriptor supporting discrete, multi-discrete, continuous box, and dict spaces.
 #derive(Eq, @debug.Debug)
 pub(all) enum Space {
   Discrete(Int32)
+  MultiDiscrete(Array[Int32])
   Box(low~ : Array[Double], high~ : Array[Double])
+  Dict(Map[String, Space])
 }
 
 ///|
+/// Unified multi-space action carrier supporting discrete, multi-discrete, and continuous control.
+#derive(Eq, @debug.Debug)
+pub(all) enum Act {
+  Disc(Int32)
+  MultiDisc(Array[Int32])
+  Cont(Array[Double])
+}
+
+///|
+/// Single environment transition result separating true termination from horizon truncation.
 #derive(Eq, @debug.Debug)
 pub(all) struct StepResult {
   obs : Array[Double]
@@ -24,107 +37,117 @@ pub(open) trait Env {
 }
 
 ///|
-/// Classic CartPole-v1 continuous dynamics environment.
-pub struct CartPoleEnv {
-  mut state : Array[Double]
-  mut steps : Int32
-  max_steps : Int32
-}
-
-///|
-pub fn CartPoleEnv::new(max_steps~ : Int32 = 200) -> CartPoleEnv {
-  { state: [0.0, 0.0, 0.0, 0.0], steps: 0, max_steps, }
-}
-
-///|
-pub impl Env for CartPoleEnv with fn obs_space(_self) {
-  Box(low=[-4.8, -1.0e9, -0.418, -1.0e9], high=[4.8, 1.0e9, 0.418, 1.0e9])
-}
-
-///|
-pub impl Env for CartPoleEnv with fn act_space(_self) {
-  Discrete(2)
-}
-
-///|
-pub impl Env for CartPoleEnv with fn reset(self) {
-  self.state = [0.01, 0.0, -0.01, 0.0]
-  self.steps = 0
-  self.state.copy()
-}
-
-///|
-pub impl Env for CartPoleEnv with fn step(self, action) {
-  let x = self.state[0]
-  let x_dot = self.state[1]
-  let theta = self.state[2]
-  let theta_dot = self.state[3]
-  let force = if action == 1 { 10.0 } else { -10.0 }
-  let g = 9.8
-  let m_c = 1.0
-  let m_p = 0.1
-  let total_m = m_c + m_p
-  let l = 0.5
-  let polemass_l = m_p * l
-  let cos_t = @math.cos(theta)
-  let sin_t = @math.sin(theta)
-  let temp = (force + polemass_l * theta_dot * theta_dot * sin_t) / total_m
-  let theta_acc = (g * sin_t - cos_t * temp) /
-    (l * (4.0 / 3.0 - m_p * cos_t * cos_t / total_m))
-  let x_acc = temp - polemass_l * theta_acc * cos_t / total_m
-  let tau = 0.02
-  let nx = x + tau * x_dot
-  let nx_dot = x_dot + tau * x_acc
-  let nth = theta + tau * theta_dot
-  let nth_dot = theta_dot + tau * theta_acc
-  self.state = [nx, nx_dot, nth, nth_dot]
-  self.steps = self.steps + 1
-  let terminated = nx.abs() > 2.4 || nth.abs() > 0.20943951023931953
-  let truncated = !terminated && self.steps >= self.max_steps
-  {
-    obs: self.state.copy(),
-    reward: if terminated {
-      0.0
-    } else {
-      1.0
-    },
-    terminated,
-    truncated,
+/// Guard a discrete action against an optional boolean legality mask, raising `Refused` when masked out.
+#callsite(autofill(loc))
+pub fn guard_masked_action(
+  act : Int32,
+  mask : ArrayView[Bool],
+  loc~ : SourceLoc,
+) -> Int32 raise @jax_spec.Refused {
+  let _ = loc
+  if act < 0 || act >= mask.length() {
+    raise @jax_spec.InvalidArgument("action index out of mask range")
   }
+  if !mask[act] {
+    raise @jax_spec.InvalidArgument("action forbidden by legality mask")
+  }
+  act
 }
 
 ///|
-/// Vectorized synchronous `VecEnv` running `N` parallel environments.
-pub struct VecEnv[E] {
-  envs : Array[E]
-}
-
-///|
-pub fn[E] VecEnv::new(envs : Array[E]) -> VecEnv[E] {
-  { envs, }
-}
-
-///|
-pub fn[E : Env] VecEnv::reset_all(self : VecEnv[E]) -> Array[Array[Double]] {
-  let out : Array[Array[Double]] = []
-  for e in self.envs {
-    out.push(Env::reset(e))
+/// Guard a multi-discrete action vector against per-dimension legality masks.
+#callsite(autofill(loc))
+pub fn guard_masked_multi_action(
+  acts : ArrayView[Int32],
+  masks : ArrayView[Array[Bool]],
+  loc~ : SourceLoc,
+) -> Array[Int32] raise @jax_spec.Refused {
+  let _ = loc
+  if acts.length() != masks.length() {
+    raise @jax_spec.ShapeMismatch("multi-discrete action/mask length mismatch")
+  }
+  let out : Array[Int32] = []
+  for i = 0; i < acts.length(); i = i + 1 {
+    out.push(guard_masked_action(acts[i], masks[i][:]))
   }
   out
 }
 
 ///|
-pub fn[E : Env] VecEnv::step_all(
-  self : VecEnv[E],
-  actions : Array[Int32],
-) -> Array[StepResult] {
-  let out : Array[StepResult] = []
-  for i = 0; i < self.envs.length(); i = i + 1 {
-    let res = Env::step(self.envs[i], actions[i])
-    if res.terminated || res.truncated {
-      let _ = Env::reset(self.envs[i])
+/// Derive 32 deterministic seed bytes from a 64-bit integer seed.
+pub fn seed_bytes(seed : UInt64) -> Bytes {
+  let mut s = seed ^ 0x9E3779B97F4A7C15UL
+  let out : Array[Byte] = []
+  for i = 0; i < 32; i = i + 1 {
+    if i % 8 == 0 {
+      s = (s ^ (s >> 30)) * 0xBF58476D1CE4E5B9UL
+      s = (s ^ (s >> 27)) * 0x94D049BB133111EBUL
+      s = s ^ (s >> 31)
     }
-    out.push(res)
+    out.push(((s >> (i % 8 * 8)) & 0xFFUL).to_byte())
+  }
+  Bytes::from_array(out)
+}
+
+///|
+/// Clip each continuous action element into `[low[i], high[i]]`.
+pub fn clip_action(
+  action : Array[Double],
+  low : Array[Double],
+  high : Array[Double],
+) -> Array[Double] {
+  let out : Array[Double] = []
+  for i = 0; i < action.length(); i = i + 1 {
+    let v = action[i]
+    let lo = low[i]
+    let hi = high[i]
+    out.push(if v < lo { lo } else if v > hi { hi } else { v })
   }
   out
+}
+
+///|
+/// Zero-glue adapter wrapping any headless deterministic game or physics world step closure as an `Env`.
+pub struct GameEnv[S] {
+  mut state : S
+  obs_sp : Space
+  act_sp : Space
+  reset_fn : () -> (S, Array[Double])
+  step_fn : (S, Int32) -> (S, StepResult)
+}
+
+///|
+/// Wrap a headless deterministic `(reset, step)` closure pair into a standard `Env`.
+pub fn[S] from_game(
+  obs_space : Space,
+  act_space : Space,
+  reset_fn : () -> (S, Array[Double]),
+  step_fn : (S, Int32) -> (S, StepResult),
+) -> GameEnv[S] {
+  let (s0, _) = reset_fn()
+  { state: s0, obs_sp: obs_space, act_sp: act_space, reset_fn, step_fn, }
+}
+
+///|
+pub impl[S] Env for GameEnv[S] with fn obs_space(self) {
+  self.obs_sp
+}
+
+///|
+pub impl[S] Env for GameEnv[S] with fn act_space(self) {
+  self.act_sp
+}
+
+///|
+pub impl[S] Env for GameEnv[S] with fn reset(self) {
+  let (s0, obs) = (self.reset_fn)()
+  self.state = s0
+  obs
+}
+
+///|
+pub impl[S] Env for GameEnv[S] with fn step(self, action) {
+  let (next_state, res) = (self.step_fn)(self.state, action)
+  self.state = next_state
+  res
 }

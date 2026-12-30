@@ -1,55 +1,4 @@
 ///|
-/// Behavior Cloning (`BC`) policy over continuous or discrete state-action pairs.
-pub struct BehaviorCloning {
-  policy : @dl_nn.Linear
-}
-
-///|
-pub fn BehaviorCloning::new(
-  obs_dim : Int32,
-  act_dim : Int32,
-  seed~ : UInt64 = 42UL,
-) -> BehaviorCloning raise @jax_spec.Refused {
-  { policy: @dl_nn.Linear::new(obs_dim, act_dim, seed~), }
-}
-
-///|
-pub fn BehaviorCloning::mse_loss(
-  self : BehaviorCloning,
-  obs : @jax_spec.Tensor,
-  actions : @jax_spec.Tensor,
-) -> @jax_spec.Tensor raise @jax_spec.Refused {
-  let pred = @dl_mod.Module::forward(self.policy, obs)
-  let diff = pred - actions
-  (diff * diff).sum() *
-  @jax_spec.Tensor::scalar(1.0 / obs.shape()[0].to_double())
-}
-
-///|
-/// `TD3+BC` offline regularised policy objective.
-pub fn td3_bc_policy_loss(
-  q_vals : @jax_spec.Tensor,
-  pred_actions : @jax_spec.Tensor,
-  dataset_actions : @jax_spec.Tensor,
-  alpha~ : Double = 2.5,
-) -> @jax_spec.Tensor raise @jax_spec.Refused {
-  let q_abs = q_vals.abs().to_doubles()
-  let mut mean_abs = 0.0
-  for v in q_abs {
-    mean_abs = mean_abs + v
-  }
-  mean_abs = if q_abs.length() > 0 {
-    mean_abs / q_abs.length().to_double()
-  } else {
-    1.0
-  }
-  let lam = alpha / (mean_abs + 1.0e-8)
-  let diff = pred_actions - dataset_actions
-  let bc = (diff * diff).sum()
-  -q_vals.sum() * @jax_spec.Tensor::scalar(lam) + bc
-}
-
-///|
 /// Conservative Q-Learning (`CQL`) offline agent wrapper.
 pub struct CqlAgent {
   q_net : @dl_nn.Linear
@@ -151,47 +100,35 @@ pub fn DecisionTransformer::predict_from_dataset(
 }
 
 ///|
-/// GAIL adversarial discriminator providing surrogate imitation rewards `-log(1 - D(s, a))`.
-pub struct GailDiscriminator {
-  net : @dl_nn.Linear
+/// `ReBRAC` decoupled actor-critic offline baseline agent.
+pub struct RebracAgent {
+  actor : @dl_nn.Linear
+  beta_actor : Double
+  beta_critic : Double
 }
 
 ///|
-pub fn GailDiscriminator::new(
+pub fn RebracAgent::new(
   obs_dim : Int32,
   act_dim : Int32,
+  beta_actor~ : Double = 0.05,
+  beta_critic~ : Double = 0.01,
   seed~ : UInt64 = 42UL,
-) -> GailDiscriminator raise @jax_spec.Refused {
-  { net: @dl_nn.Linear::new(obs_dim + act_dim, 1, seed~), }
-}
-
-///|
-pub fn GailDiscriminator::imitation_rewards(
-  self : GailDiscriminator,
-  obs : @jax_spec.Tensor,
-  act : @jax_spec.Tensor,
-) -> Array[Double] raise @jax_spec.Refused {
-  let sa = @jax_spec.concat([obs, act], axis=1)
-  let probs = @dl_mod.Module::forward(self.net, sa).sigmoid().to_doubles()
-  let out : Array[Double] = []
-  for p in probs {
-    let c = if p > 0.9999 { 0.9999 } else { p }
-    out.push(-@math.ln(1.0 - c))
+) -> RebracAgent raise @jax_spec.Refused {
+  {
+    actor: @dl_nn.Linear::new(obs_dim, act_dim, seed~),
+    beta_actor,
+    beta_critic,
   }
-  out
 }
 
 ///|
-/// Discriminator-free Inverse Soft-Q Learning (`IQ-Learn`) objective.
-pub fn iq_learn_loss(
-  expert_q : @jax_spec.Tensor,
-  expert_next_v : @jax_spec.Tensor,
-  policy_v : @jax_spec.Tensor,
-  policy_next_v : @jax_spec.Tensor,
-  gamma~ : Double = 0.99,
+pub fn RebracAgent::actor_loss(
+  self : RebracAgent,
+  obs : @jax_spec.Tensor,
+  q_val : @jax_spec.Tensor,
+  data_action : @jax_spec.Tensor,
 ) -> @jax_spec.Tensor raise @jax_spec.Refused {
-  let g = @jax_spec.Tensor::scalar(gamma)
-  let expert_term = expert_q - expert_next_v * g
-  let policy_term = policy_v - policy_next_v * g
-  policy_term.sum() - expert_term.sum()
+  let pi_act = @dl_mod.Module::forward(self.actor, obs)
+  rebrac_actor_loss(q_val, pi_act, data_action, beta=self.beta_actor)
 }

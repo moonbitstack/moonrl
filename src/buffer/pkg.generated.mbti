@@ -9,6 +9,8 @@ import {
 // Values
 pub fn compute_gae(Array[Double], Array[Double], Array[Bool], next_value? : Double, gamma? : Double, lam? : Double) -> (Array[Double], Array[Double])
 
+pub fn compute_gae_split(ArrayView[Double], ArrayView[Double], ArrayView[Bool], ArrayView[Bool], next_value? : Double, gamma? : Double, lam? : Double) -> (Array[Double], Array[Double])
+
 pub fn eval_iqm_ci(Array[Array[Double]], level? : Double, n_boot? : Int32, seed? : UInt64) -> (Double, Double, Double)
 
 pub fn from_trajectory_dataset(@dataset.TrajectoryDataset) -> Array[Array[Transition]] raise @col.Refused
@@ -27,10 +29,13 @@ pub struct GaeRolloutBuffer {
   values : Array[Double]
   logprobs : Array[Double]
   dones : Array[Bool]
+  terminated : Array[Bool]
+  truncated : Array[Bool]
 }
 pub fn GaeRolloutBuffer::compute_advantages(Self, next_value? : Double, gamma? : Double, lam? : Double) -> (Array[Double], Array[Double])
 pub fn GaeRolloutBuffer::new() -> Self
 pub fn GaeRolloutBuffer::push(Self, Array[Double], Int32, Double, Double, Double, Bool) -> Unit
+pub fn GaeRolloutBuffer::push_split(Self, Array[Double], Int32, Double, Double, Double, Bool, Bool) -> Unit
 
 pub(all) struct GoalTransition {
   obs : Array[Double]
@@ -44,10 +49,29 @@ pub(all) struct GoalTransition {
 pub struct HerBuffer {
   inner : ReplayBuffer
   k_relabel : Int32
+  strategy : HerStrategy
 }
-pub fn HerBuffer::new(capacity? : Int32, k_relabel? : Int32) -> Self
+pub fn HerBuffer::new(capacity? : Int32, k_relabel? : Int32, strategy? : HerStrategy) -> Self
 pub fn HerBuffer::push_episode(Self, Array[GoalTransition]) -> Unit
 pub fn HerBuffer::size(Self) -> Int32
+
+pub(all) enum HerStrategy {
+  Future
+  Final
+  Episode
+}
+
+pub struct LazyReplayStorage {
+  capacity : Int32
+  cache_limit : Int32
+  frames : Array[Array[Double]]
+  cache_order : Array[Int32]
+  mut pos : Int32
+}
+pub fn LazyReplayStorage::get_cached(Self, Int32) -> Array[Double]?
+pub fn LazyReplayStorage::new(capacity? : Int32, cache_limit? : Int32) -> Self
+pub fn LazyReplayStorage::push(Self, Array[Double]) -> Int32
+pub fn LazyReplayStorage::resident_count(Self) -> Int32
 
 pub struct NStepBuffer {
   n : Int32

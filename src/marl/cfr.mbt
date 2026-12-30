@@ -1,6 +1,3 @@
-// Copyright 2026 Leo Cheng
-// SPDX-License-Identifier: Apache-2.0
-
 ///|
 /// Simplified `CFR+` regret-matching solver for zero-sum normal-form matrix games.
 pub struct CfrSolver {
@@ -77,26 +74,37 @@ pub fn CfrSolver::solve(
 }
 
 ///|
-/// Lightweight Bayesian skill update (`TrueSkill` style `(mu, sigma)`) for winner vs loser.
-pub fn trueskill_update(
-  win_mu : Double,
-  win_sigma : Double,
-  lose_mu : Double,
-  lose_sigma : Double,
-  beta~ : Double = 4.1667,
-) -> ((Double, Double), (Double, Double)) {
-  let c2 = 2.0 * beta * beta + win_sigma * win_sigma + lose_sigma * lose_sigma
-  let c = c2.sqrt()
-  let t = (win_mu - lose_mu) / c
-  let p_win = 1.0 / (1.0 + @math.exp(-1.7 * t))
-  let v = 1.0 - p_win
-  let w_sig = win_sigma * win_sigma
-  let l_sig = lose_sigma * lose_sigma
-  let new_w_mu = win_mu + w_sig / c * v
-  let new_l_mu = lose_mu - l_sig / c * v
-  let shrink = 1.0 - 0.1 * v
-  (
-    (new_w_mu, win_sigma * shrink.sqrt()),
-    (new_l_mu, lose_sigma * shrink.sqrt()),
-  )
+/// Information-set regret node for extensive-form `CFR+`.
+pub struct InfoSetNode {
+  regret_sum : Array[Double]
+  strategy_sum : Array[Double]
+}
+
+///|
+pub fn InfoSetNode::new(n_actions : Int32) -> InfoSetNode {
+  {
+    regret_sum: Array::make(n_actions, 0.0),
+    strategy_sum: Array::make(n_actions, 0.0),
+  }
+}
+
+///|
+/// Compute current regret-matched strategy for this information set.
+pub fn InfoSetNode::strategy(
+  self : InfoSetNode,
+  reach_weight~ : Double = 0.0,
+) -> Array[Double] {
+  let strat = regret_match(self.regret_sum)
+  if reach_weight > 0.0 {
+    for i = 0; i < strat.length(); i = i + 1 {
+      self.strategy_sum[i] = self.strategy_sum[i] + reach_weight * strat[i]
+    }
+  }
+  strat
+}
+
+///|
+/// Return the time-averaged equilibrium strategy for this information set.
+pub fn InfoSetNode::average_strategy(self : InfoSetNode) -> Array[Double] {
+  regret_match(self.strategy_sum)
 }

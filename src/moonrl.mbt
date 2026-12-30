@@ -1,10 +1,18 @@
 ///|
 pub using @env {
   clip_action,
+  from_game,
+  guard_masked_action,
+  guard_masked_multi_action,
+  type AcrobotEnv,
+  type Act,
   type BanditEnv,
   type CartPoleEnv,
   type FrameStackEnv,
+  type GameEnv,
   type GridWorldEnv,
+  type LanderEnv,
+  type MaskGuard,
   type MatrixGameEnv,
   type MountainCarEnv,
   type NormalizeObsEnv,
@@ -13,14 +21,17 @@ pub using @env {
   type RecordEpisodeStatsEnv,
   type Space,
   type StepResult,
+  type SyncVectorEnv,
   type TimeLimitEnv,
   type VecEnv,
+  type VecStepResult,
   trait Env,
 }
 
 ///|
 pub using @buffer {
   compute_gae,
+  compute_gae_split,
   eval_iqm_ci,
   from_trajectory_dataset,
   to_trajectory_dataset,
@@ -28,6 +39,8 @@ pub using @buffer {
   type GaeRolloutBuffer,
   type GoalTransition,
   type HerBuffer,
+  type HerStrategy,
+  type LazyReplayStorage,
   type NStepBuffer,
   type PrioritizedReplayBuffer,
   type ReplayBuffer,
@@ -37,15 +50,29 @@ pub using @buffer {
 ///|
 pub using @algo {
   cpo_project_step,
+  dapo_advantages,
+  default_linear_policy,
+  drgrpo_advantages,
+  eval_policy,
+  icm_curiosity_reward,
+  munchausen_reward,
   policy_grad_step,
+  policy_iter,
+  ppg_aux_loss,
   ppo_clipped_loss,
+  qr_huber_loss,
+  rloo_advantages,
+  rnd_intrinsic_reward,
   value_iteration,
+  vtrace_targets,
   type A2cAgent,
   type C51CategoricalDqn,
+  type Collector,
   type DdpgAgent,
   type DoubleDqn,
   type DqnAgent,
   type DuelingDqn,
+  type EvalReport,
   type ExpectedSarsa,
   type GroupRelativePolicy,
   type LinUcb,
@@ -53,27 +80,43 @@ pub using @algo {
   type PpoLagrangian,
   type QLearning,
   type RainbowAgent,
+  type RedqCritic,
+  type RlConfig,
+  type RlvrEngine,
+  type RndExplorer,
   type SacAgent,
+  type Sarsa,
   type Td3Agent,
   type ThompsonSampling,
   type Ucb1,
+  trait Agent,
+  trait VerifierReward,
 }
 
 ///|
 pub using @offline {
+  airl_shaped_reward,
   cql_penalty,
   iq_learn_loss,
   iql_expectile_loss,
+  outcome_rm_loss,
+  process_rm_loss,
+  rebrac_actor_loss,
   td3_bc_policy_loss,
   type BehaviorCloning,
   type CqlAgent,
   type DecisionTransformer,
+  type FlowQl,
   type GailDiscriminator,
   type IqlAgent,
+  type RebracAgent,
 }
 
 ///|
 pub using @mb {
+  symexp,
+  symlog,
+  two_hot_encode,
   type CemPlanner,
   type EnsembleWorldModel,
   type Mcts,
@@ -83,12 +126,19 @@ pub using @mb {
 
 ///|
 pub using @marl {
+  qplex_mix,
+  trueskill_update,
   vdn_mix,
+  type CfrSolver,
+  type InfoSetNode,
+  type KuhnPoker,
   type MappoCritic,
   type PfspLeague,
   type PlayerRating,
   type QmixMixer,
+  trait AecEnv,
   trait MultiEnv,
+  trait ParallelEnv,
 }
 
 ///|
@@ -100,12 +150,4 @@ pub using @auto {
   type PbtMember,
   type PbtPopulation,
   type Rl2Policy,
-}
-
-///|
-pub fn default_linear_policy(
-  obs_dim : Int32,
-  act_dim : Int32,
-) -> @dl_nn.Linear raise @jax_spec.Refused {
-  @dl_nn.Linear::new(obs_dim, act_dim)
 }

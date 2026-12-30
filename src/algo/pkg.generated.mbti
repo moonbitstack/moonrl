@@ -2,9 +2,13 @@
 package "moonbitstack/moonrl/algo"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moondl/nn",
   "moonbitstack/moonjax/spec",
+  "moonbitstack/moonknob",
   "moonbitstack/moonrand/chacha",
+  "moonbitstack/moonrl/buffer",
+  "moonbitstack/moonrl/env",
 }
 
 // Values
@@ -12,21 +16,29 @@ pub fn cpo_project_step(Array[Double], Array[Double], Double, step_size? : Doubl
 
 pub fn dapo_advantages(ArrayView[Double], min_std? : Double) -> Array[Double]?
 
+pub fn default_linear_policy(Int32, Int32) -> @nn.Linear raise @spec.Refused
+
+pub fn drgrpo_advantages(ArrayView[Double]) -> Array[Double]
+
+pub fn[E : @env.Env, A : Agent] eval_policy(A, E, episodes? : Int32, max_steps? : Int32, seed? : UInt64) -> EvalReport
+
 pub fn icm_curiosity_reward(@spec.Tensor, @spec.Tensor, scale? : Double) -> Double raise @spec.Refused
 
 pub fn munchausen_reward(Double, Double, alpha? : Double, tau? : Double, lo? : Double) -> Double
 
 pub fn policy_grad_step(@spec.Tensor, @spec.Tensor, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub fn policy_iter(Int32, Int32, (Int32, Int32) -> (Int32, Double, Bool), gamma? : Double, tol? : Double, max_outer? : Int32, max_eval? : Int32) -> (Array[Double], Array[Int32])
+
+pub fn ppg_aux_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, @spec.Tensor, beta_clone? : Double) -> @spec.Tensor raise @spec.Refused
+
 pub fn ppo_clipped_loss(@spec.Tensor, @spec.Tensor, @spec.Tensor, clip_eps? : Double) -> @spec.Tensor raise @spec.Refused
+
+pub fn qr_huber_loss(ArrayView[Double], ArrayView[Double], kappa? : Double) -> Double
 
 pub fn rloo_advantages(ArrayView[Double]) -> Array[Double]
 
 pub fn rnd_intrinsic_reward(@spec.Tensor, @spec.Tensor) -> Double raise @spec.Refused
-
-pub fn symexp(Double) -> Double
-
-pub fn symlog(Double) -> Double
 
 pub fn value_iteration(Int32, Int32, (Int32, Int32) -> (Int32, Double, Bool), gamma? : Double, tol? : Double, max_iter? : Int32) -> (Array[Double], Array[Int32])
 
@@ -49,6 +61,15 @@ pub struct C51CategoricalDqn {
 }
 pub fn C51CategoricalDqn::new(n_atoms? : Int32, v_min? : Double, v_max? : Double) -> Self
 pub fn C51CategoricalDqn::project_distribution(Self, Array[Double], Double, Bool, gamma? : Double) -> Array[Double]
+
+pub struct Collector[E, A] {
+  env : E
+  agent : A
+  mut obs : Array[Double]
+  mut total_steps : Int32
+}
+pub fn[E : @env.Env, A : Agent] Collector::collect(Self[E, A], Int32, deterministic? : Bool) -> Array[@buffer.Transition]
+pub fn[E : @env.Env, A] Collector::new(E, A) -> Self[E, A]
 
 pub struct DdpgAgent {
   actor : @nn.Linear
@@ -77,6 +98,17 @@ pub struct DuelingDqn {
 }
 pub fn DuelingDqn::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub fn DuelingDqn::q_values(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EvalReport {
+  episodes : Int32
+  mean_return : Double
+  std_return : Double
+  iqm : Double
+  ci_low : Double
+  ci_high : Double
+  mean_length : Double
+}
 
 pub struct ExpectedSarsa {
   q : Array[Array[Double]]
@@ -112,6 +144,7 @@ pub struct PpoAgent {
 }
 pub fn PpoAgent::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub fn PpoAgent::select_action(Self, Array[Double]) -> (Int32, Double) raise @spec.Refused
+pub impl Agent for PpoAgent
 
 pub struct PpoLagrangian {
   clip_eps : Double
@@ -141,6 +174,49 @@ pub struct RainbowAgent {
 pub fn RainbowAgent::new(Int32, Int32, n_atoms? : Int32, seed? : UInt64) -> Self raise @spec.Refused
 pub fn RainbowAgent::q_values(Self, @spec.Tensor) -> @spec.Tensor raise @spec.Refused
 
+pub struct RedqCritic {
+  critics : Array[@nn.Linear]
+  subset_size : Int32
+}
+pub fn RedqCritic::new(Int32, Int32, n_critics? : Int32, subset_size? : Int32, seed? : UInt64) -> Self raise @spec.Refused
+pub fn RedqCritic::subset_min_q(Self, @spec.Tensor, @spec.Tensor, seed? : UInt64) -> @spec.Tensor raise @spec.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RlConfig {
+  gamma : Double
+  gae_lambda : Double
+  clip_eps : Double
+  lr : Double
+  kl_beta : Double
+  group_size : Int32
+  capacity : Int32
+  seed : UInt64
+}
+pub fn RlConfig::merge(Self, Self, wins? : @moonknob.Wins) -> Self raise @spec.Refused
+pub fn RlConfig::preset() -> Self
+pub fn RlConfig::schema() -> @moonknob.KnobSchema
+pub fn RlConfig::settle_chain(Self, override_cfg? : Self) -> (Self, @moonknob.Provenance) raise @spec.Refused
+pub fn RlConfig::validate(Self) -> Unit raise @spec.Refused
+
+pub struct RlvrEngine {
+  clip_low : Double
+  clip_high : Double
+  kl_beta : Double
+}
+pub fn RlvrEngine::loss(Self, ArrayView[Double], ArrayView[Double], ArrayView[Double], ArrayView[Double]) -> Double raise @spec.Refused
+pub fn RlvrEngine::new(clip_low? : Double, clip_high? : Double, kl_beta? : Double) -> Self
+pub fn[V : VerifierReward] RlvrEngine::score_group(Self, V, String, ArrayView[String]) -> (Array[Double], Array[Double])
+
+pub struct RndExplorer {
+  target : @nn.Linear
+  predictor : @nn.Linear
+  mut count : Double
+  mut mean : Double
+  mut m2 : Double
+}
+pub fn RndExplorer::bonus(Self, @spec.Tensor) -> Double raise @spec.Refused
+pub fn RndExplorer::new(Int32, Int32, seed? : UInt64) -> Self raise @spec.Refused
+
 pub struct SacAgent {
   actor : @nn.Linear
   q1 : @nn.Linear
@@ -151,6 +227,14 @@ pub struct SacAgent {
 pub fn SacAgent::alpha(Self) -> Double
 pub fn SacAgent::new(Int32, Int32, init_alpha? : Double, target_entropy? : Double, seed? : UInt64) -> Self raise @spec.Refused
 pub fn SacAgent::update_alpha(Self, Double, lr? : Double) -> Double
+
+pub struct Sarsa {
+  q : Array[Array[Double]]
+  lr : Double
+  gamma : Double
+}
+pub fn Sarsa::new(Int32, Int32, lr? : Double, gamma? : Double) -> Self
+pub fn Sarsa::update(Self, Int32, Int32, Double, Int32, Int32, Bool) -> Unit
 
 pub struct Td3Agent {
   actor : @nn.Linear
@@ -183,3 +267,11 @@ pub fn Ucb1::update(Self, Int32, Double) -> Unit
 // Type aliases
 
 // Traits
+pub(open) trait Agent {
+  fn act(Self, Array[Double], deterministic~ : Bool) -> Int32
+  fn learn_step(Self, @buffer.Transition) -> Unit
+}
+
+pub(open) trait VerifierReward {
+  fn score(Self, String, String) -> Double
+}

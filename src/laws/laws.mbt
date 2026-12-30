@@ -166,3 +166,88 @@ pub fn law_aec_player_index_valid(
 } {
   (cur + 1) % n_agents
 }
+
+///|
+/// SumTree parent index for any non-root node strictly decreases toward root `0`.
+pub fn law_sum_tree_parent_index(
+  idx : Int32,
+) -> Int32 where {
+  proof_require: idx >= 1 && idx <= 1000000,
+  proof_ensure: p => 0 <= p && p < idx,
+} {
+  (idx - 1) / 2
+}
+
+///|
+/// CFR+ positive regret truncation guarantees non-negative regret mass.
+pub fn law_cfr_regret_nonneg(
+  r : Int32,
+) -> Int32 where {
+  proof_ensure: out => out >= 0,
+} {
+  if r > 0 {
+    r
+  } else {
+    0
+  }
+}
+
+///|
+/// Flat SyncVectorEnv slice offsets `[i * dim, (i + 1) * dim)` stay inside total buffer size.
+pub fn law_vec_slice_no_overlap(
+  i : Int32,
+  dim : Int32,
+  n_envs : Int32,
+) -> Int32 where {
+  proof_require: dim >= 1 &&
+  dim <= 1024 &&
+  n_envs >= 1 &&
+  n_envs <= 1024 &&
+  i >= 0 &&
+  i < n_envs,
+  proof_ensure: start => 0 <= start && start + dim <= n_envs * dim,
+} {
+  i * dim
+}
+
+///|
+/// Clamped discount factor `gamma_milli` stays inside valid `[0, 1000]`.
+pub fn law_knob_gamma_valid(
+  gamma_milli : Int32,
+) -> Int32 where {
+  proof_ensure: g => 0 <= g && g <= 1000,
+} {
+  if gamma_milli < 0 {
+    0
+  } else if gamma_milli > 1000 {
+    1000
+  } else {
+    gamma_milli
+  }
+}
+
+///|
+/// QPLEX duplex dueling advantage weight clamp guarantees non-negativity.
+pub fn law_qplex_weight_nonneg(
+  w_milli : Int32,
+) -> Int32 where {
+  proof_ensure: w => w >= 0,
+} {
+  if w_milli < 0 {
+    0
+  } else {
+    w_milli
+  }
+}
+
+///|
+/// Dr.GRPO centered numerator for a two-element group sums identically to zero.
+pub fn law_drgrpo_pair_zero_sum(
+  a : Int32,
+  b : Int32,
+) -> Int32 where {
+  proof_require: a >= -100000 && a <= 100000 && b >= -100000 && b <= 100000,
+  proof_ensure: s => s == 0,
+} {
+  a - b + (b - a)
+}

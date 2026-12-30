@@ -1,10 +1,13 @@
 import {
+  "moonbitlang/core/debug",
   "moonbitlang/core/math",
   "moonbitstack/moondl/module" @dl_mod,
   "moonbitstack/moondl/nn" @dl_nn,
   "moonbitstack/moondl/opt" @dl_opt,
   "moonbitstack/moonjax",
   "moonbitstack/moonjax/spec" @jax_spec,
+  "moonbitstack/moonknob",
   "moonbitstack/moonrand",
+  "moonbitstack/moonrl/buffer",
   "moonbitstack/moonrl/env",
 }

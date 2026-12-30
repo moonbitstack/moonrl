@@ -1,4 +1,10 @@
 ///|
+/// Open deterministic verifier reward contract for critic-free RLVR reasoning/tool training.
+pub(open) trait VerifierReward {
+  fn score(Self, prompt : String, response : String) -> Double
+}
+
+///|
 /// Group Relative Policy Optimization (`GRPO`): computes zero-mean unit-variance
 /// group-normalized relative advantages plus clipped surrogate and KL penalty.
 pub struct GroupRelativePolicy {
@@ -81,94 +87,123 @@ pub fn GroupRelativePolicy::loss(
 }
 
 ///|
-/// Safe CMDP `PPO-Lagrangian` controller maintaining a non-negative dual multiplier `lambda`.
-pub struct PpoLagrangian {
-  clip_eps : Double
-  cost_limit : Double
-  lr_lambda : Double
-  mut lambda : Double
+/// Leave-One-Out (`RLOO`) unbiased critic-free policy advantages with exact zero mean.
+pub fn rloo_advantages(rewards : ArrayView[Double]) -> Array[Double] {
+  let g = rewards.length()
+  if g <= 1 {
+    return Array::make(g, 0.0)
+  }
+  let mut sum = 0.0
+  for r in rewards {
+    sum += r
+  }
+  let denom = (g - 1).to_double()
+  Array::makei(g, i => rewards[i] - (sum - rewards[i]) / denom)
 }
 
 ///|
-pub fn PpoLagrangian::new(
-  cost_limit~ : Double = 0.1,
-  lr_lambda~ : Double = 0.05,
-  init_lambda~ : Double = 0.1,
-  clip_eps~ : Double = 0.2,
-) -> PpoLagrangian {
-  {
-    clip_eps,
-    cost_limit,
-    lr_lambda,
-    lambda: if init_lambda < 0.0 {
-      0.0
-    } else {
-      init_lambda
-    },
+/// `Dr.GRPO` length- and std-bias-free centered advantages with exact zero sum.
+pub fn drgrpo_advantages(rewards : ArrayView[Double]) -> Array[Double] {
+  let g = rewards.length()
+  if g == 0 {
+    return []
   }
+  let mut sum = 0.0
+  for r in rewards {
+    sum += r
+  }
+  let mu = sum / g.to_double()
+  Array::makei(g, i => rewards[i] - mu)
 }
 
 ///|
-pub fn PpoLagrangian::multiplier(self : PpoLagrangian) -> Double {
-  self.lambda
+/// `DAPO` asymmetric decoupled clipping and dynamic zero-variance group filtering.
+/// Returns `None` when the group reward variance is effectively zero.
+pub fn dapo_advantages(
+  rewards : ArrayView[Double],
+  min_std~ : Double = 1.0e-8,
+) -> Array[Double]? {
+  let g = rewards.length()
+  if g < 2 {
+    return None
+  }
+  let mut mean = 0.0
+  for r in rewards {
+    mean += r
+  }
+  mean /= g.to_double()
+  let mut var_ = 0.0
+  for r in rewards {
+    let d = r - mean
+    var_ += d * d
+  }
+  let sd = (var_ / g.to_double()).sqrt()
+  if sd <= min_std {
+    return None
+  }
+  Some(Array::makei(g, i => (rewards[i] - mean) / sd))
 }
 
 ///|
-pub fn PpoLagrangian::update_multiplier(
-  self : PpoLagrangian,
-  mean_cost : Double,
-) -> Double {
-  let next = self.lambda + self.lr_lambda * (mean_cost - self.cost_limit)
-  self.lambda = if next < 0.0 { 0.0 } else { next }
-  self.lambda
+/// Critic-free RLVR engine supporting `GRPO`, `Dr.GRPO`, `DAPO`, and `RLOO` with decoupled asymmetric clipping.
+pub struct RlvrEngine {
+  clip_low : Double
+  clip_high : Double
+  kl_beta : Double
 }
 
 ///|
-pub fn PpoLagrangian::combined_advantage(
-  self : PpoLagrangian,
-  reward_adv : Array[Double],
-  cost_adv : Array[Double],
-) -> Array[Double] {
-  let out : Array[Double] = []
-  let denom = 1.0 + self.lambda
-  for i = 0; i < reward_adv.length(); i = i + 1 {
-    out.push((reward_adv[i] - self.lambda * cost_adv[i]) / denom)
-  }
-  out
+pub fn RlvrEngine::new(
+  clip_low~ : Double = 0.2,
+  clip_high~ : Double = 0.28,
+  kl_beta~ : Double = 0.04,
+) -> RlvrEngine {
+  { clip_low, clip_high, kl_beta, }
 }
 
 ///|
-/// Constrained Policy Optimization (`CPO`) linearized trust-region step projection.
-pub fn cpo_project_step(
-  reward_grad : Array[Double],
-  cost_grad : Array[Double],
-  cost_violation : Double,
-  step_size~ : Double = 0.1,
-) -> Array[Double] {
-  let d = reward_grad.length()
-  let mut gg = 0.0
-  let mut gb = 0.0
-  for i = 0; i < d; i = i + 1 {
-    gg = gg + cost_grad[i] * cost_grad[i]
-    gb = gb + reward_grad[i] * cost_grad[i]
+/// Score a group of candidate responses with a `VerifierReward` and return `Dr.GRPO` advantages.
+pub fn[V : VerifierReward] RlvrEngine::score_group(
+  _self : RlvrEngine,
+  verifier : V,
+  prompt : String,
+  responses : ArrayView[String],
+) -> (Array[Double], Array[Double]) {
+  let rewards : Array[Double] = []
+  for resp in responses {
+    rewards.push(VerifierReward::score(verifier, prompt, resp))
   }
-  let dir = reward_grad.copy()
-  if cost_violation > 0.0 && gg > 1.0e-12 {
-    // Project step to reduce constraint violation along -cost_grad
-    let proj = if gb > 0.0 { gb / gg } else { 0.0 }
-    let corr = cost_violation / (gg * step_size + 1.0e-12)
-    for i = 0; i < d; i = i + 1 {
-      dir[i] = reward_grad[i] - (proj + corr) * cost_grad[i]
-    }
+  (rewards, drgrpo_advantages(rewards[:]))
+}
+
+///|
+/// Compute decoupled asymmetric-clip surrogate loss (`1 - clip_low`, `1 + clip_high`) with Schulman `k_3` KL penalty.
+pub fn RlvrEngine::loss(
+  self : RlvrEngine,
+  log_probs : ArrayView[Double],
+  old_log_probs : ArrayView[Double],
+  ref_log_probs : ArrayView[Double],
+  advantages : ArrayView[Double],
+) -> Double raise @jax_spec.Refused {
+  let n = advantages.length()
+  if n == 0 ||
+    log_probs.length() != n ||
+    old_log_probs.length() != n ||
+    ref_log_probs.length() != n {
+    raise @jax_spec.ShapeMismatch("RlvrEngine array length mismatch")
   }
-  let mut norm2 = 0.0
-  for v in dir {
-    norm2 = norm2 + v * v
+  let lo = 1.0 - self.clip_low
+  let hi = 1.0 + self.clip_high
+  let mut total = 0.0
+  for i = 0; i < n; i = i + 1 {
+    let ratio = @math.exp(log_probs[i] - old_log_probs[i])
+    let clipped = if ratio < lo { lo } else if ratio > hi { hi } else { ratio }
+    let s1 = ratio * advantages[i]
+    let s2 = clipped * advantages[i]
+    let surr = if s1 < s2 { s1 } else { s2 }
+    let diff = ref_log_probs[i] - log_probs[i]
+    let kl = @math.exp(diff) - diff - 1.0
+    total = total + (-surr + self.kl_beta * kl)
   }
-  let scale = if norm2 > 1.0e-12 { step_size / norm2.sqrt() } else { 0.0 }
-  let out : Array[Double] = []
-  for v in dir {
-    out.push(v * scale)
-  }
-  out
+  total / n.to_double()
 }
