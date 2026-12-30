@@ -220,8 +220,8 @@ true</pre>
 
         <section class="step" id="step-07">
           <p class="step-no">07 / Offline losses and AutoRL</p>
-          <h2>Expectile, conservative penalties and PSO tuning.</h2>
-          <p>The offline package contributes an asymmetric IQL expectile loss and a CQL log-sum-exp penalty; <code>BehaviorCloning</code>, <code>CqlAgent</code>, <code>IqlAgent</code> and <code>DecisionTransformer</code> build on the same tensor primitives. In the <code>auto</code> package, <code>tune_ppo_hparams_pso</code> maximises a scoring function over the closed box of <code>clip_eps</code> and <code>gamma</code>.</p>
+          <h2>Expectile, conservative penalties and TPE tuning.</h2>
+          <p>The offline package contributes an asymmetric IQL expectile loss and a CQL log-sum-exp penalty; <code>BehaviorCloning</code>, <code>CqlAgent</code>, <code>IqlAgent</code> and <code>DecisionTransformer</code> build on the same tensor primitives. In the <code>auto</code> package, <code>tune_rl_iqm_tpe_asha</code> maximises an IQM scoring function over <code>clip_eps</code> and <code>gamma</code> with TPE + ASHA.</p>
           <figure class="code-figure">
             <figcaption><span>MoonBit</span><span>step 07 · import moonbitstack/moonrl/auto</span></figcaption>
             <pre data-lang="mbt"><code>let diff = @spec.Tensor::from_array([1.0, -2.0, 0.5, -0.5], shape=[4])
@@ -234,18 +234,18 @@ let q_vals = @spec.Tensor::from_array(
 let q_data = @spec.Tensor::from_array([1.0, 2.0], shape=[2])
 let cql = @moonrl.cql_penalty(q_vals, q_data, alpha=1.0)
 println(cql.item())
-let res = @auto.tune_ppo_hparams_pso(
-  fn(clip : Double, gamma : Double) -> Double {
+let (best_clip, best_gamma, best_score) = @auto.tune_rl_iqm_tpe_asha(
+  fn(clip : Double, gamma : Double) -> Array[Double] {
     let dc = clip - 0.2
     let dg = gamma - 0.95
-    10.0 - 100.0 * dc * dc - 100.0 * dg * dg
+    let s = 10.0 - 100.0 * dc * dc - 100.0 * dg * dg
+    [s, s]
   },
-  n_particles=12,
-  max_iter=20,
+  n_trials=8,
 )
-println(res.best_score &gt; 9.5)
-println(res.best_clip_eps)
-println(res.best_gamma)</code></pre>
+println(best_score &gt; 0.0)
+println(best_clip)
+println(best_gamma)</code></pre>
             <pre data-lang="text">0.5375000000000001
 2.6901896985611957
 true
